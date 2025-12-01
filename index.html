@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dr Amr Nofal Clinic - Moderators Daily Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- jsPDF + AutoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #1f6feb;
+      --primary-dark: #164db3;
+      --border: #d6d9e0;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #e0ebff, #f5f7fb 40%);
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 18px;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 26px 24px;
+      }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .title-block span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 6px;
+      font-size: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-pill.active {
+      background: rgba(31, 111, 235, 0.08);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .step-pill span.num {
+      display: inline-flex;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.7rem;
+      background: #e5edff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+      color: var(--text-main);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.15);
+      background: #ffffff;
+    }
+
+    .small-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(31, 111, 235, 0.32);
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: var(--primary-dark);
+    }
+
+    .btn-secondary:hover {
+      background: #e0e7ff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-radius: 10px;
+      padding-inline: 10px;
+      padding-block: 7px;
+      font-weight: 500;
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.2);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(220, 38, 38, 0.05);
+    }
+
+    .btn-block {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-actions-left {
+      margin-right: auto;
+    }
+
+    .check-status {
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #f3f4f6;
+      color: var(--text-muted);
+    }
+
+    .check-status span.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--text-muted);
+    }
+
+    .check-status.early {
+      background: #ecfdf3;
+      color: var(--success);
+    }
+
+    .check-status.early span.dot {
+      background: var(--success);
+    }
+
+    .check-status.late {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .check-status.late span.dot {
+      background: var(--danger);
+    }
+
+    .check-status.ontime {
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .check-status.ontime span.dot {
+      background: var(--primary-dark);
+    }
+
+    .check-display {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Bookings table */
+    .table-wrapper {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 520px;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    thead {
+      background: #eef2ff;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    td input,
+    td select {
+      font-size: 0.78rem;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    td input[type="checkbox"] {
+      width: auto;
+      transform: scale(1.1);
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      font-size: 0.78rem;
+      color: var(--primary-dark);
+    }
+
+    .badge strong {
+      font-weight: 700;
+    }
+
+    .divider {
+      border-top: 1px dashed #e5e7eb;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 600px) {
+      .header {
+        align-items: flex-start;
+      }
+
+      .title-block h1 {
+        font-size: 1.35rem;
+      }
+
+      .card {
+        padding: 18px 14px;
+      }
+
+      table {
+        min-width: 480px;
+      }
+
+      .footer-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .footer-actions-left {
+        margin-right: 0;
+      }
+
+      .btn-block-mobile {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="card">
+    <div class="header">
+      <div class="title-block">
+        <h1>Moderators Daily Report</h1>
+        <span>Dr Amr Nofal Clinic – Track attendance & bookings.</span>
+      </div>
+      <div class="step-indicator">
+        <div class="step-pill active" data-step-pill="1">
+          <span class="num">1</span> Header
+        </div>
+        <div class="step-pill" data-step-pill="2">
+          <span class="num">2</span> Bookings
+        </div>
+        <div class="step-pill" data-step-pill="3">
+          <span class="num">3</span> Check Out & PDF
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section class="section active" id="section-1">
+      <div class="form-grid">
+        <div class="field">
+          <label for="reportDate">Date<span style="color:#dc2626">*</span></label>
+          <input type="date" id="reportDate" required />
+          <div class="small-hint">Select report date (defaults to today).</div>
+        </div>
+
+        <div class="field">
+          <label for="moderatorName">Moderator Name<span style="color:#dc2626">*</span></label>
+          <select id="moderatorName" required>
+            <option value="">Select moderator</option>
+            <option>Manar</option>
+            <option>Nermeen</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="shift">Shift<span style="color:#dc2626">*</span></label>
+          <select id="shift" required>
+            <option value="">Select shift</option>
+            <option value="10-18">10 am : 6 pm</option>
+            <option value="18-2">6 pm : 2 am</option>
+            <option value="cover">Cover</option>
+          </select>
+          <div class="small-hint">Used to calculate early/late check in & out.</div>
+        </div>
+
+        <div class="field">
+          <label>Check In</label>
+          <button type="button" id="checkInBtn" class="btn btn-primary btn-block-mobile">
+            ⏱ Check In (now)
+          </button>
+          <div id="checkInDisplay" class="check-display">Not checked in yet.</div>
+          <div id="checkInStatus" class="check-status" style="display:none;">
+            <span class="dot"></span><span class="text"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cover details -->
+      <div id="coverDetails" style="margin-top:16px; display:none;">
+        <div class="divider"></div>
+        <div style="font-size:0.9rem; font-weight:600; margin-bottom:8px;">
+          Cover details
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="coverFor">Covering for</label>
+            <select id="coverFor">
+              <option value="">Select moderator</option>
+              <option>Manar</option>
+              <option>Nermeen</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coverShift">Covered shift</label>
+            <select id="coverShift">
+              <option value="">Select covered shift</option>
+              <option value="10-18">10 am : 6 pm</option>
+              <option value="18-2">6 pm : 2 am</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <div class="footer-actions-left small-hint">
+          All fields on this step are required before moving to Bookings.
+        </div>
+        <button type="button" id="nextTo2" class="btn btn-primary btn-block-mobile">
+          Next: Bookings →
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="section" id="section-2">
+      <div style="margin-bottom:10px;">
+        <strong>Bookings Details – Dr Amr Nofal Clinic</strong>
+        <div class="small-hint">
+          Add all clients handled during this shift.
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="bookingsTable">
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Session Date</th>
+            <th>Checked</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody id="bookingsBody">
+          <!-- Rows added dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <div>
+          <button type="button" id="addClientBtn" class="btn btn-secondary btn-block-mobile">
+            + Add client
+          </button>
+        </div>
+        <div>
+          <span class="badge">
+            Total clients: <strong id="totalClients">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="footer-actions" style="margin-top:18px;">
+        <button type="button" id="backTo1" class="btn btn-secondary btn-block-mobile">
+          ← Back
+        </button>
+        <button type="button" id="nextTo3" class="btn btn-primary btn-block-mobile">
+          Next: Check Out →
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="section" id="section-3">
+      <div class="form-grid">
+        <div class="field">
+          <label>Check Out</label>
+          <button type="button" id="checkOutBtn" class="btn btn-primary btn-block-mobile">
+            ⏱ Check Out (now)
+          </button>
+          <div id="checkOutDisplay" class="check-display">Not checked out yet.</div>
+          <div id="checkOutStatus" class="check-status" style="display:none;">
+            <span class="dot"></span><span class="text"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Summary</label>
+          <div class="small-hint">
+            When you’re ready, click <strong>Send Data</strong> to generate the PDF report
+            with all shift & bookings details for Dr Amr Nofal Clinic.<br>
+            Use <strong>New Session</strong> to clear everything and start a fresh day.
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="footer-actions">
+        <button type="button" id="backTo2" class="btn btn-secondary btn-block-mobile">
+          ← Back
+        </button>
+        <button type="button" id="newSessionBtn" class="btn btn-secondary btn-block-mobile">
+          ✨ New Session
+        </button>
+        <button type="button" id="sendDataBtn" class="btn btn-primary btn-block btn-block-mobile">
+          📄 Send Data (Generate PDF)
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "dr_amr_nofal_clinic_report";
+
+  // --- State ---
+  let checkInTime = null;
+  let checkOutTime = null;
+
+  // DOM shortcuts
+  const section1 = document.getElementById("section-1");
+  const section2 = document.getElementById("section-2");
+  const section3 = document.getElementById("section-3");
+  const stepPills = document.querySelectorAll("[data-step-pill]");
+
+  const reportDateInput = document.getElementById("reportDate");
+  const moderatorSelect = document.getElementById("moderatorName");
+  const shiftSelect = document.getElementById("shift");
+  const coverDetails = document.getElementById("coverDetails");
+  const coverForInput = document.getElementById("coverFor");
+  const coverShiftInput = document.getElementById("coverShift");
+
+  const checkInBtn = document.getElementById("checkInBtn");
+  const checkInDisplay = document.getElementById("checkInDisplay");
+  const checkInStatus = document.getElementById("checkInStatus");
+
+  const checkOutBtn = document.getElementById("checkOutBtn");
+  const checkOutDisplay = document.getElementById("checkOutDisplay");
+  const checkOutStatus = document.getElementById("checkOutStatus");
+
+  const nextTo2Btn = document.getElementById("nextTo2");
+  const backTo1Btn = document.getElementById("backTo1");
+  const nextTo3Btn = document.getElementById("nextTo3");
+  const backTo2Btn = document.getElementById("backTo2");
+  const sendDataBtn = document.getElementById("sendDataBtn");
+  const newSessionBtn = document.getElementById("newSessionBtn");
+
+  const addClientBtn = document.getElementById("addClientBtn");
+  const bookingsBody = document.getElementById("bookingsBody");
+  const totalClientsSpan = document.getElementById("totalClients");
+
+  // --- Helpers ---
+  function setActiveSection(step) {
+    [section1, section2, section3].forEach((sec, idx) => {
+      sec.classList.toggle("active", idx + 1 === step);
+    });
+    stepPills.forEach((pill) => {
+      pill.classList.toggle("active", Number(pill.dataset.stepPill) === step);
+    });
+  }
+
+  function pad2(num) {
+    return num.toString().padStart(2, "0");
+  }
+
+  function formatDateTime(dt) {
+    if (!dt) return "";
+    const y = dt.getFullYear();
+    const m = pad2(dt.getMonth() + 1);
+    const d = pad2(dt.getDate());
+    let h = dt.getHours();
+    const min = pad2(dt.getMinutes());
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${y}-${m}-${d} ${pad2(h)}:${min} ${ampm}`;
+  }
+
+  function getShiftTimes(dateStr, shiftValue) {
+    if (!dateStr || !shiftValue || shiftValue === "cover") {
+      return { start: null, end: null };
+    }
+    const [year, month, day] = dateStr.split("-").map(Number);
+    let start, end;
+
+    if (shiftValue === "10-18") {
+      start = new Date(year, month - 1, day, 10, 0, 0);
+      end = new Date(year, month - 1, day, 18, 0, 0);
+    } else if (shiftValue === "18-2") {
+      start = new Date(year, month - 1, day, 18, 0, 0);
+      end = new Date(year, month - 1, day, 2, 0, 0);
+      end.setDate(end.getDate() + 1); // 2 am next day
+    }
+
+    return { start, end };
+  }
+
+  function setStatusElement(el, diffMinutes, invertColors = false) {
+    if (!el) return;
+
+    el.style.display = "inline-flex";
+    el.classList.remove("early", "late", "ontime");
+    const textSpan = el.querySelector(".text");
+
+    if (diffMinutes == null) {
+      el.style.display = "none";
+      return;
+    }
+
+    if (diffMinutes > 2) {
+      // late
+      const cls = invertColors ? "early" : "late";
+      el.classList.add(cls);
+      textSpan.textContent = `Late by ${Math.round(diffMinutes)} min`;
+    } else if (diffMinutes < -2) {
+      // early
+      const cls = invertColors ? "late" : "early";
+      el.classList.add(cls);
+      textSpan.textContent = `Early by ${Math.abs(Math.round(diffMinutes))} min`;
+    } else {
+      el.classList.add("ontime");
+      textSpan.textContent = "On time";
+    }
+  }
+
+  function updateTotalClients() {
+    const rows = bookingsBody.querySelectorAll("tr");
+    totalClientsSpan.textContent = rows.length.toString();
+  }
+
+  function attachRowEvents(row) {
+    row.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", saveState);
+      el.addEventListener("change", saveState);
+    });
+  }
+
+  function createBookingRow(data) {
+    const row = document.createElement("tr");
+
+    const indexCell = document.createElement("td");
+    indexCell.textContent = (bookingsBody.children.length + 1).toString();
+    row.appendChild(indexCell);
+
+    // Name
+    const nameCell = document.createElement("td");
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.placeholder = "Client name";
+    nameInput.value = data?.name || "";
+    nameCell.appendChild(nameInput);
+    row.appendChild(nameCell);
+
+    // Phone
+    const phoneCell = document.createElement("td");
+    const phoneInput = document.createElement("input");
+    phoneInput.type = "tel";
+    phoneInput.placeholder = "Phone";
+    phoneInput.value = data?.phone || "";
+    phoneCell.appendChild(phoneInput);
+    row.appendChild(phoneCell);
+
+    // Session Date
+    const sessionDateCell = document.createElement("td");
+    const sessionDateInput = document.createElement("input");
+    sessionDateInput.type = "date";
+    sessionDateInput.value = data?.sessionDate || "";
+    sessionDateCell.appendChild(sessionDateInput);
+    row.appendChild(sessionDateCell);
+
+    // Checked
+    const checkedCell = document.createElement("td");
+    const checkedCheckbox = document.createElement("input");
+    checkedCheckbox.type = "checkbox";
+    checkedCheckbox.checked = data?.checked === true;
+    checkedCell.appendChild(checkedCheckbox);
+    row.appendChild(checkedCell);
+
+    // Actions
+    const actionsCell = document.createElement("td");
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "btn btn-ghost";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => {
+      row.remove();
+      // re-index rows
+      Array.from(bookingsBody.children).forEach((tr, idx) => {
+        tr.firstChild.textContent = (idx + 1).toString();
+      });
+      updateTotalClients();
+      saveState();
+    });
+    actionsCell.appendChild(deleteBtn);
+    row.appendChild(actionsCell);
+
+    bookingsBody.appendChild(row);
+    attachRowEvents(row);
+    updateTotalClients();
+  }
+
+  function collectBookingsData() {
+    const rows = bookingsBody.querySelectorAll("tr");
+    const data = [];
+    rows.forEach((tr, idx) => {
+      const tds = tr.querySelectorAll("td");
+      const nameInput = tds[1].querySelector("input");
+      const phoneInput = tds[2].querySelector("input");
+      const dateInput = tds[3].querySelector("input");
+      const checkedCheckbox = tds[4].querySelector("input[type='checkbox']");
+
+      data.push({
+        index: idx + 1,
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        sessionDate: dateInput.value || "",
+        checked: !!checkedCheckbox.checked,
+      });
+    });
+    return data;
+  }
+
+  function saveState() {
+    const bookings = collectBookingsData();
+    const state = {
+      reportDate: reportDateInput.value || "",
+      moderator: moderatorSelect.value || "",
+      shift: shiftSelect.value || "",
+      coverFor: coverForInput.value || "",
+      coverShift: coverShiftInput.value || "",
+      checkInTime: checkInTime ? checkInTime.toISOString() : null,
+      checkOutTime: checkOutTime ? checkOutTime.toISOString() : null,
+      bookings,
+      activeSection:
+        section1.classList.contains("active") ? 1 :
+        section2.classList.contains("active") ? 2 : 3
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+
+    try {
+      const state = JSON.parse(raw);
+
+      if (state.reportDate) reportDateInput.value = state.reportDate;
+      if (state.moderator) moderatorSelect.value = state.moderator;
+      if (state.shift) shiftSelect.value = state.shift;
+
+      if (state.shift === "cover") {
+        coverDetails.style.display = "block";
+      } else {
+        coverDetails.style.display = "none";
+      }
+
+      if (state.coverFor) coverForInput.value = state.coverFor;
+      if (state.coverShift) coverShiftInput.value = state.coverShift;
+
+      if (state.checkInTime) {
+        checkInTime = new Date(state.checkInTime);
+        checkInDisplay.textContent = "Checked in at: " + formatDateTime(checkInTime);
+        const { start } = getShiftTimes(reportDateInput.value, shiftSelect.value);
+        if (start && shiftSelect.value !== "cover") {
+          const diffMinutes = (checkInTime - start) / (1000 * 60);
+          setStatusElement(checkInStatus, diffMinutes, false);
+        } else if (shiftSelect.value === "cover") {
+          checkInStatus.style.display = "inline-flex";
+          checkInStatus.classList.add("ontime");
+          checkInStatus.querySelector(".text").textContent = "No reference shift (cover).";
+        }
+      }
+
+      if (state.checkOutTime) {
+        checkOutTime = new Date(state.checkOutTime);
+        checkOutDisplay.textContent = "Checked out at: " + formatDateTime(checkOutTime);
+        const { end } = getShiftTimes(reportDateInput.value, shiftSelect.value);
+        if (end && shiftSelect.value !== "cover") {
+          const diffMinutes = (checkOutTime - end) / (1000 * 60);
+          // invert colors for checkout
+          setStatusElement(checkOutStatus, diffMinutes, true);
+        } else if (shiftSelect.value === "cover") {
+          checkOutStatus.style.display = "inline-flex";
+          checkOutStatus.classList.add("ontime");
+          checkOutStatus.querySelector(".text").textContent = "No reference shift (cover).";
+        }
+      }
+
+      bookingsBody.innerHTML = "";
+      if (Array.isArray(state.bookings)) {
+        state.bookings.forEach((b) => createBookingRow(b));
+      }
+
+      updateTotalClients();
+
+      const step = state.activeSection || 1;
+      setActiveSection(step);
+    } catch (e) {
+      console.error("Failed to load state", e);
+    }
+  }
+
+  function resetAll() {
+    localStorage.removeItem(STORAGE_KEY);
+
+    // reset header
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = pad2(today.getMonth() + 1);
+    const dd = pad2(today.getDate());
+    reportDateInput.value = `${yyyy}-${mm}-${dd}`;
+    moderatorSelect.value = "";
+    shiftSelect.value = "";
+    coverForInput.value = "";
+    coverShiftInput.value = "";
+    coverDetails.style.display = "none";
+
+    // reset check in/out
+    checkInTime = null;
+    checkOutTime = null;
+    checkInDisplay.textContent = "Not checked in yet.";
+    checkOutDisplay.textContent = "Not checked out yet.";
+    checkInStatus.style.display = "none";
+    checkOutStatus.style.display = "none";
+    checkInStatus.className = "check-status";
+    checkOutStatus.className = "check-status";
+
+    // reset bookings
+    bookingsBody.innerHTML = "";
+    updateTotalClients();
+
+    setActiveSection(1);
+  }
+
+  // --- Event wiring ---
+  document.addEventListener("DOMContentLoaded", () => {
+    // Default date -> today if nothing saved
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = pad2(today.getMonth() + 1);
+    const dd = pad2(today.getDate());
+    reportDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    // load saved state (if any)
+    loadState();
+
+    // header changes -> save state
+    [reportDateInput, moderatorSelect, shiftSelect, coverForInput, coverShiftInput].forEach((el) => {
+      el.addEventListener("change", () => {
+        if (el === shiftSelect) {
+          if (shiftSelect.value === "cover") {
+            coverDetails.style.display = "block";
+          } else {
+            coverDetails.style.display = "none";
+          }
+        }
+        saveState();
+      });
+    });
+
+    // Check in
+    checkInBtn.addEventListener("click", () => {
+      const dateStr = reportDateInput.value;
+      const shiftValue = shiftSelect.value;
+
+      const now = new Date();
+      checkInTime = now;
+      checkInDisplay.textContent = `Checked in at: ${formatDateTime(now)}`;
+
+      const { start } = getShiftTimes(dateStr, shiftValue);
+      if (!start || shiftValue === "cover") {
+        checkInStatus.style.display = "inline-flex";
+        checkInStatus.classList.remove("early", "late", "ontime");
+        checkInStatus.classList.add("ontime");
+        checkInStatus.querySelector(".text").textContent = "No reference shift (cover).";
+      } else {
+        const diffMinutes = (now - start) / (1000 * 60);
+        setStatusElement(checkInStatus, diffMinutes, false);
+      }
+      saveState();
+    });
+
+    // Check out
+    checkOutBtn.addEventListener("click", () => {
+      const dateStr = reportDateInput.value;
+      const shiftValue = shiftSelect.value;
+
+      const now = new Date();
+      checkOutTime = now;
+      checkOutDisplay.textContent = `Checked out at: ${formatDateTime(now)}`;
+
+      const { end } = getShiftTimes(dateStr, shiftValue);
+      if (!end || shiftValue === "cover") {
+        checkOutStatus.style.display = "inline-flex";
+        checkOutStatus.classList.remove("early", "late", "ontime");
+        checkOutStatus.classList.add("ontime");
+        checkOutStatus.querySelector(".text").textContent = "No reference shift (cover).";
+      } else {
+        const diffMinutes = (now - end) / (1000 * 60);
+        // invert colors: leaving early = red, leaving late = green
+        setStatusElement(checkOutStatus, diffMinutes, true);
+      }
+      saveState();
+    });
+
+    // Navigation
+    nextTo2Btn.addEventListener("click", () => {
+      if (!reportDateInput.value) {
+        alert("Please select the report date.");
+        return;
+      }
+      if (!moderatorSelect.value) {
+        alert("Please select the moderator name.");
+        return;
+      }
+      if (!shiftSelect.value) {
+        alert("Please select the shift.");
+        return;
+      }
+      if (shiftSelect.value === "cover") {
+        if (!coverForInput.value) {
+          alert("Please select who you're covering for.");
+          return;
+        }
+        if (!coverShiftInput.value) {
+          alert("Please select the covered shift.");
+          return;
+        }
+      }
+      if (!checkInTime) {
+        alert("Please click Check In before continuing.");
+        return;
+      }
+      setActiveSection(2);
+      saveState();
+    });
+
+    backTo1Btn.addEventListener("click", () => {
+      setActiveSection(1);
+      saveState();
+    });
+
+    nextTo3Btn.addEventListener("click", () => {
+      setActiveSection(3);
+      saveState();
+    });
+
+    backTo2Btn.addEventListener("click", () => {
+      setActiveSection(2);
+      saveState();
+    });
+
+    // Add client
+    addClientBtn.addEventListener("click", () => {
+      createBookingRow();
+      saveState();
+    });
+
+    // New Session
+    newSessionBtn.addEventListener("click", () => {
+      if (confirm("Start a new session? This will clear all current data.")) {
+        resetAll();
+      }
+    });
+
+    // Send data -> generate PDF only
+    sendDataBtn.addEventListener("click", () => {
+      if (!checkOutTime) {
+        alert("Please click Check Out before sending data.");
+        return;
+      }
+
+      const dateStr = reportDateInput.value;
+      const moderator = moderatorSelect.value;
+      const shiftValue = shiftSelect.value;
+
+      const bookings = collectBookingsData();
+
+      const { start, end } = getShiftTimes(dateStr, shiftValue);
+      let checkInDiff = null;
+      let checkOutDiff = null;
+
+      if (start && shiftValue !== "cover" && checkInTime) {
+        checkInDiff = (checkInTime - start) / (1000 * 60);
+      }
+      if (end && shiftValue !== "cover" && checkOutTime) {
+        checkOutDiff = (checkOutTime - end) / (1000 * 60);
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      let y = 14;
+      doc.setFontSize(16);
+      doc.setFont("helvetica", "bold");
+      doc.text("Dr Amr Nofal Clinic - Moderators Daily Report", 14, y);
+      y += 8;
+
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Moderator: ${moderator || "-"}`, 14, y);
+      y += 6;
+      doc.text(`Date: ${dateStr || "-"}`, 14, y);
+      y += 6;
+
+      let shiftLabel = "";
+      if (shiftValue === "10-18") shiftLabel = "10 am : 6 pm";
+      else if (shiftValue === "18-2") shiftLabel = "6 pm : 2 am";
+      else if (shiftValue === "cover") shiftLabel = "Cover";
+
+      doc.text(`Shift: ${shiftLabel || "-"}`, 14, y);
+      y += 6;
+
+      if (shiftValue === "cover") {
+        doc.text(`Covering for: ${coverForInput.value || "-"}`, 14, y);
+        y += 6;
+        let csLabel = "";
+        if (coverShiftInput.value === "10-18") csLabel = "10 am : 6 pm";
+        else if (coverShiftInput.value === "18-2") csLabel = "6 pm : 2 am";
+        doc.text(`Covered shift: ${csLabel || "-"}`, 14, y);
+        y += 6;
+      }
+
+      doc.text(`Check In: ${checkInTime ? formatDateTime(checkInTime) : "-"}`, 14, y);
+      y += 6;
+      if (checkInDiff != null) {
+        const inText =
+          checkInDiff > 2
+            ? `Late by ${Math.round(checkInDiff)} min`
+            : checkInDiff < -2
+            ? `Early by ${Math.abs(Math.round(checkInDiff))} min`
+            : "On time";
+        doc.text(`Check In status: ${inText}`, 14, y);
+        y += 6;
+      }
+
+      doc.text(`Check Out: ${checkOutTime ? formatDateTime(checkOutTime) : "-"}`, 14, y);
+      y += 6;
+      if (checkOutDiff != null) {
+        const outText =
+          checkOutDiff > 2
+            ? `Late by ${Math.round(checkOutDiff)} min`
+            : checkOutDiff < -2
+            ? `Early by ${Math.abs(Math.round(checkOutDiff))} min`
+            : "On time";
+        doc.text(`Check Out status: ${outText}`, 14, y);
+        y += 8;
+      } else {
+        y += 4;
+      }
+
+      // Totals summary before table
+      doc.setFont("helvetica", "bold");
+      doc.text("Clients Summary", 14, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.text(`Total clients: ${bookings.length}`, 14, y);
+      y += 8;
+
+      // Bookings table
+      const tableBody = bookings.map((b) => [
+        (b.index || "").toString(),
+        b.name || "",
+        b.phone || "",
+        b.sessionDate || "",
+        b.checked ? "Yes" : "No",
+      ]);
+
+      doc.autoTable({
+        startY: y,
+        head: [["#", "Name", "Phone", "Session Date", "Checked"]],
+        body: tableBody,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [31, 111, 235] },
+      });
+
+      const safeModerator = moderator ? moderator.replace(/\s+/g, "-") : "Moderator";
+      const fileName = `Dr-Amr-Nofal-Clinic-${safeModerator}-${dateStr || "report"}.pdf`;
+      doc.save(fileName);
+    });
+  });
+</script>
+</body>
+</html>
