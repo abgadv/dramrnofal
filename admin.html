@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dr Amr Nofal Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- jsPDF + AutoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --card-bg: #020617;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.12);
+      --primary-strong: rgba(56, 189, 248, 0.25);
+      --accent: #22c55e;
+      --danger: #f97373;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.9);
+      --shadow-sm: 0 10px 25px rgba(15, 23, 42, 0.7);
+      --scrollbar: #4b5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #0b1120, #020617 55%);
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1100px;
+      padding: 24px 16px 32px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), transparent 55%),
+      radial-gradient(circle at top right, rgba(34, 197, 94, 0.08), transparent 50%),
+      #020617;
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(15, 23, 42, 0.85);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56,189,248,0.07), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(34,197,94,0.05), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-title h1 {
+      font-size: 20px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title h1 span {
+      font-size: 22px;
+    }
+
+    .header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.7);
+    }
+
+    .status-pill.ok .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .status-pill span {
+      color: var(--text-main);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .tab-btn span {
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(55, 65, 81, 0.9);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .filters {
+      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 14px 12px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,0.95) 40%, #020617 100%);
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.1fr 1.1fr 1.1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="date"],
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.98);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    select:focus,
+    input[type="date"]:focus,
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    select {
+      padding-right: 26px;
+    }
+
+    .filters-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      box-shadow: 0 10px 20px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text-main);
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+
+    .btn-block-mobile {
+      width: auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px 5px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .badge-dot.blue {
+      background: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    }
+
+    .badge-dot.green {
+      background: rgba(34, 197, 94, 0.9);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .badge-dot.purple {
+      background: rgba(168, 85, 247, 0.9);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
+    }
+
+    .badge-dot.red {
+      background: rgba(248, 113, 113, 0.9);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
+    }
+
+    .table-wrapper {
+      border-radius: 16px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98) 40%, #020617 100%);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 700px;
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(15,23,42,0.98), rgba(15,23,42,1));
+    }
+
+    thead th {
+      padding: 10px 9px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.97);
+    }
+
+    tbody td {
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 11px;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.98);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      background: rgba(15, 23, 42, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(31, 41, 55, 1);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+    }
+
+    .error-box strong {
+      color: #fee2e2;
+    }
+
+    .login-shell {
+      max-width: 360px;
+      margin: 40px auto 80px;
+    }
+
+    .login-card {
+      border-radius: 20px;
+      padding: 22px 18px 20px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,0.98) 40%, #020617 100%);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .login-card h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .login-card p {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .login-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .login-error {
+      display: none;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #fecaca;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .connection span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .connection small {
+      color: var(--text-muted);
+    }
+
+    .connection .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+    }
+
+    .connection.ok .dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.95);
+    }
+
+    .connection.ok small {
+      color: #bbf7d0;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        align-items: stretch;
+      }
+      .shell {
+        padding: 16px 12px 24px;
+      }
+      .card {
+        padding: 16px 14px 18px;
+      }
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .connection {
+        justify-content: flex-start;
+      }
+      .filters-actions {
+        justify-content: flex-start;
+      }
+      .btn-block-mobile {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+      .shell {
+        padding: 16px 10px 22px;
+      }
+      .card {
+        border-radius: 18px;
+      }
+      table {
+        font-size: 11px;
+        min-width: 650px;
+      }
+      .table-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Login Shell -->
+  <div id="loginShell" class="login-shell">
+    <div class="login-card">
+      <h2>Dr Amr Nofal Dashboard</h2>
+      <p>Sign in to view and export Dr Amr Nofal clinic performance & bookings.</p>
+
+      <form id="loginForm">
+        <div class="login-grid">
+          <div class="filter-group">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" type="text" autocomplete="username" />
+          </div>
+          <div class="filter-group">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error">
+          Invalid username or password. Please try again.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block-mobile">
+          Sign in
+        </button>
+      </form>
+
+      <div class="connection" id="connectionStatus">
+        <span>
+          <span class="dot"></span>
+          <small id="connectionText">Not connected</small>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Shell -->
+  <div id="dashboardShell" style="display:none;">
+    <div class="card">
+      <div class="card-inner">
+
+        <div class="header">
+          <div class="header-title">
+            <h1>
+              <span>📊</span> Dr Amr Nofal Dashboard
+            </h1>
+            <p>Review and export moderators performance & booking data for Dr Amr Nofal Clinic.</p>
+          </div>
+
+          <div class="status-pill" id="statusPill">
+            <span class="status-dot"></span>
+            <span>Loading...</span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="performance">
+            <span>📈</span> Performance
+          </button>
+          <button type="button" class="tab-btn" data-tab="bookings">
+            <span>📅</span> Bookings
+          </button>
+        </div>
+
+        <!-- PERFORMANCE TAB -->
+        <div id="performanceTab" class="tab-content active">
+          <div class="filters">
+            <div class="filters-grid">
+              <div class="filter-group">
+                <label for="filterModerator">Moderator</label>
+                <select id="filterModerator">
+                  <option value="All">All</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="filterNew">Status</label>
+                <select id="filterNew">
+                  <option value="All">All</option>
+                  <option value="New">New</option>
+                  <option value="FollowUp">Follow up</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="fromDate">From report date</label>
+                <input type="date" id="fromDate" />
+              </div>
+
+              <div class="filter-group">
+                <label for="toDate">To report date</label>
+                <div class="filters-actions">
+                  <input type="date" id="toDate" style="flex:1; min-width:0;" />
+                  <button type="button" id="resetFiltersBtn" class="btn btn-secondary btn-small" style="margin-left:4px;">
+                    Reset
+                  </button>
+                  <button type="button" id="applyFiltersBtn" class="btn btn-primary btn-small">
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-group"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:4px; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="downloadPerformanceBtn" class="btn btn-secondary btn-block-mobile">
+              📥 Download performance PDF (current filter)
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+              <tr>
+                <th>Date</th>
+                <th>Moderator</th>
+                <th>Shift</th>
+                <th>Total clients</th>
+                <th>Total new</th>
+                <th>Total follow ups</th>
+                <th>Actions</th>
+              </tr>
+              </thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <div class="badge">
+              <span class="badge-dot blue"></span>
+              Reports loaded: <strong id="reportsCount">0</strong>
+            </div>
+            <div class="badge">
+              <span class="badge-dot green"></span>
+              Total clients in filter: <strong id="totalClientsFiltered">0</strong>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error-box">
+            <strong>Connection error:</strong> Unable to load reports at the moment. Please refresh the page or check your connection.
+          </div>
+        </div>
+
+        <!-- BOOKINGS TAB -->
+        <div id="bookingsTab" class="tab-content">
+          <div class="filters">
+            <div class="filters-grid">
+              <div class="filter-group">
+                <label for="bookingsModeratorFilter">Moderator</label>
+                <select id="bookingsModeratorFilter">
+                  <option value="All">All</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="bookingsNewFilter">Status</label>
+                <select id="bookingsNewFilter">
+                  <option value="All">All</option>
+                  <option value="New">New</option>
+                  <option value="FollowUp">Follow up</option>
+                  <option value="Surgery">Surgery</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="bookingsFromDate">From booking date</label>
+                <input type="date" id="bookingsFromDate" />
+              </div>
+
+              <div class="filter-group">
+                <label for="bookingsToDate">To booking date</label>
+                <div class="filters-actions">
+                  <input type="date" id="bookingsToDate" style="flex:1; min-width:0;" />
+                  <button type="button" id="bookingsResetFiltersBtn" class="btn btn-secondary btn-small" style="margin-left:4px;">
+                    Reset
+                  </button>
+                  <button type="button" id="bookingsApplyFiltersBtn" class="btn btn-primary btn-small">
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-group"></div>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Booking Date</th>
+                <th>Status</th>
+                <th>Marked</th>
+                <th>Attended</th>
+                <th>Surgery</th>
+              </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <div class="badge">
+                Rows: <strong id="bookingsRowsCount">0</strong>
+              </div>
+              <div class="badge">
+                <span class="badge-dot blue"></span>
+                New: <strong id="bookingsNewCount">0</strong>
+              </div>
+              <div class="badge">
+                <span class="badge-dot purple"></span>
+                Follow up: <strong id="bookingsFollowCount">0</strong>
+              </div>
+              <div class="badge">
+                <span class="badge-dot red"></span>
+                Surgery: <strong id="bookingsSurgeryCount">0</strong>
+              </div>
+              <div class="badge">
+                <span class="badge-dot green"></span>
+                Attended: <strong id="bookingsAttendedCount">0</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="saveBookingsBtn" class="btn btn-primary">
+                💾 Save attended & surgery
+              </button>
+              <button type="button" id="downloadBookingsExcelBtn" class="btn btn-secondary">
+                📥 Download Excel sheet
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    © Mods Online Web App - Developed By AB Graphics and More - By Mohamed Hakim - Baraa Atef - Zaki Radwan
+  </footer>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    orderBy,
+    query,
+    doc,
+    writeBatch,
+  } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDpG7Ja5HCfU2RnGJuxXU5ypPA7JKgYY7U",
+    authDomain: "clinic-725a7.firebaseapp.com",
+    projectId: "clinic-725a7",
+    storageBucket: "clinic-725a7.firebasestorage.app",
+    messagingSenderId: "644725580556",
+    appId: "1:644725580556:web:a5947d966e711888125f29",
+    measurementId: "G-82J5FZ1M07"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const MODERATORS_LIST = ["Manar", "Nermeen"];
+
+  const connectionStatus = document.getElementById("connectionStatus");
+  const connectionText = document.getElementById("connectionText");
+  const statusPill = document.getElementById("statusPill");
+
+  const performanceTab = document.getElementById("performanceTab");
+  const bookingsTab   = document.getElementById("bookingsTab");
+  const tabButtons    = document.querySelectorAll(".tab-btn");
+
+  const filterModerator   = document.getElementById("filterModerator");
+  const filterNew         = document.getElementById("filterNew");
+  const fromDateInput     = document.getElementById("fromDate");
+  const toDateInput       = document.getElementById("toDate");
+  const resetFiltersBtn   = document.getElementById("resetFiltersBtn");
+  const applyFiltersBtn   = document.getElementById("applyFiltersBtn");
+  const downloadPerformanceBtn = document.getElementById("downloadPerformanceBtn");
+
+  const reportsBody              = document.getElementById("reportsBody");
+  const reportsCountSpan         = document.getElementById("reportsCount");
+  const totalClientsFilteredSpan = document.getElementById("totalClientsFiltered");
+  const errorBox                 = document.getElementById("errorBox");
+
+  const bookingsModeratorFilter = document.getElementById("bookingsModeratorFilter");
+  const bookingsNewFilter       = document.getElementById("bookingsNewFilter");
+  const bookingsFromDateInput   = document.getElementById("bookingsFromDate");
+  const bookingsToDateInput     = document.getElementById("bookingsToDate");
+  const bookingsApplyFiltersBtn = document.getElementById("bookingsApplyFiltersBtn");
+  const bookingsResetFiltersBtn = document.getElementById("bookingsResetFiltersBtn");
+
+  const bookingsTableBody     = document.getElementById("bookingsTableBody");
+  const bookingsRowsCount     = document.getElementById("bookingsRowsCount");
+  const bookingsNewCount      = document.getElementById("bookingsNewCount");
+  const bookingsFollowCount   = document.getElementById("bookingsFollowCount");
+  const bookingsSurgeryCount  = document.getElementById("bookingsSurgeryCount");
+  const bookingsAttendedCount = document.getElementById("bookingsAttendedCount");
+  const saveBookingsBtn       = document.getElementById("saveBookingsBtn");
+  const downloadBookingsExcelBtn = document.getElementById("downloadBookingsExcelBtn");
+
+  const loginShell   = document.getElementById("loginShell");
+  const dashboardShell = document.getElementById("dashboardShell");
+  const loginForm    = document.getElementById("loginForm");
+  const loginUsername= document.getElementById("loginUsername");
+  const loginPassword= document.getElementById("loginPassword");
+  const loginError   = document.getElementById("loginError");
+
+  const VALID_USERS = {
+    "islam": "gasd53ds4fs5dg34",
+    "andrew": "5345asd54fffdg23",
+    "baraa": "21354adfs54g1sf5",
+    "hakim": "123",
+    "admin": "fg2hd5435ads4as5",
+    "engy": "asdfighy321df3as"
+  };
+
+  let allReports = [];
+  let filteredReports = [];
+  let currentBookingsRows = [];
+  let isDashboardInitialized = false;
+
+  const FOOTER_TEXT =
+    "© Mods Online Web App - Developed By AB Graphics and More - By Mohamed Hakim - Baraa Atef - Zaki Radwan";
+
+  function setConnectionStatus(ok, msg) {
+    connectionStatus.classList.toggle("error", !ok);
+    connectionStatus.classList.toggle("ok", ok);
+    connectionText.textContent = msg;
+    statusPill.classList.toggle("ok", ok);
+    statusPill.querySelector("span:nth-child(2)").textContent =
+      ok ? "Connected to Firestore" : "Not connected";
+  }
+
+  function getField(obj, keys) {
+    for (const k of keys) {
+      if (obj && Object.prototype.hasOwnProperty.call(obj, k)) {
+        const v = obj[k];
+        if (v !== undefined && v !== null && String(v) !== "") return v;
+      }
+    }
+    return "";
+  }
+
+  function formatDateTimeLike(v) {
+    if (!v) return "";
+    try {
+      if (typeof v === "string") return v;
+      if (v.toDate) {
+        const d = v.toDate();
+        return d.toLocaleString("en-GB", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      if (typeof v.seconds === "number") {
+        const d = new Date(v.seconds * 1000);
+        return d.toLocaleString("en-GB", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      return String(v);
+    } catch {
+      return String(v);
+    }
+  }
+
+  // new / follow-up detection معتمد أولاً على status من الداتا
+  function bookingIsNew(b) {
+    if (!b) return false;
+
+    const rawStatus =
+      b.status ??
+      b.Status ??
+      b.clientType ??
+      b.type ??
+      null;
+
+    if (typeof rawStatus === "string" && rawStatus.trim()) {
+      const s = rawStatus.trim().toLowerCase();
+      if (s.includes("new")) return true;
+      if (s.includes("follow")) return false;
+    }
+
+    const raw = b.isNew ?? b.new ?? b.isNewClient;
+    if (typeof raw === "string") {
+      const v = raw.trim().toLowerCase();
+      if (v === "new" || v === "yes" || v === "true" || v === "1") return true;
+      if (v === "follow" || v === "follow up") return false;
+    }
+    if (typeof raw === "boolean") return raw;
+    if (typeof raw === "number") return raw === 1;
+
+    return false; // default follow-up
+  }
+
+  function bookingIsAttended(b) {
+    if (!b) return false;
+    const raw = b.attended;
+    if (typeof raw === "boolean") return raw;
+    if (typeof raw === "number") return raw === 1;
+    if (typeof raw === "string") {
+      const v = raw.trim().toLowerCase();
+      return v === "yes" || v === "true" || v === "1";
+    }
+    return false;
+  }
+
+  function bookingIsSurgery(b) {
+    if (!b) return false;
+    const raw = b.surgery;
+    if (typeof raw === "boolean") return raw;
+    if (typeof raw === "number") return raw === 1;
+    if (typeof raw === "string") {
+      const v = raw.trim().toLowerCase();
+      return v === "yes" || v === "true" || v === "1";
+    }
+    return false;
+  }
+
+  function populateModeratorDropdown(selectEl, includeAll = true) {
+    if (!selectEl) return;
+    selectEl.innerHTML = "";
+    if (includeAll) {
+      const optAll = document.createElement("option");
+      optAll.value = "All";
+      optAll.textContent = "All";
+      selectEl.appendChild(optAll);
+    }
+    MODERATORS_LIST.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  // PERFORMANCE FILTERS & TABLE
+  function applyFilters() {
+    errorBox.style.display = "none";
+
+    const mod      = filterModerator.value;
+    const newFilter= filterNew.value;
+    const from     = fromDateInput.value;
+    const to       = toDateInput.value;
+
+    const newFiltered = [];
+
+    allReports.forEach((r) => {
+      if (mod !== "All") {
+        const rMod = (r.moderator || "").toLowerCase();
+        if (rMod !== mod.toLowerCase()) return;
+      }
+      if (from && r.date && r.date < from) return;
+      if (to && r.date && r.date > to) return;
+
+      const bookings = Array.isArray(r.bookings) ? r.bookings : [];
+
+      let visibleBookings = bookings;
+      if (newFilter === "New") {
+        visibleBookings = bookings.filter(bookingIsNew);
+      } else if (newFilter === "FollowUp") {
+        visibleBookings = bookings.filter((b) => !bookingIsNew(b));
+      }
+
+      if ((newFilter === "New" || newFilter === "FollowUp") && visibleBookings.length === 0) {
+        return;
+      }
+
+      const total          = visibleBookings.length;
+      const visibleTotalNew= visibleBookings.reduce((acc, b) => acc + (bookingIsNew(b) ? 1 : 0), 0);
+      let scar = 0, you = 0;
+      visibleBookings.forEach((b) => {
+        const branch = (b.branch || r.branch || r.clinic || "").toLowerCase();
+        if (branch.includes("you")) you++;
+        else scar++;
+      });
+
+      const visibleTotals = { total, scar, you };
+
+      newFiltered.push({
+        ...r,
+        visibleBookings,
+        visibleTotals,
+        visibleTotalNew
+      });
+    });
+
+    filteredReports = newFiltered;
+    renderTable();
+  }
+
+  function renderTable() {
+    reportsBody.innerHTML = "";
+    let totalClients = 0;
+
+    filteredReports.forEach((report) => {
+      const tr = document.createElement("tr");
+
+      const dateTd = document.createElement("td");
+      dateTd.textContent = report.date || "-";
+      tr.appendChild(dateTd);
+
+      const modTd = document.createElement("td");
+      modTd.textContent = report.moderator || "-";
+      tr.appendChild(modTd);
+
+      const shiftTd = document.createElement("td");
+      shiftTd.textContent = report.shiftLabel || report.shift || "-";
+      tr.appendChild(shiftTd);
+
+      const tot = report.visibleTotals || { total: 0 };
+      const totalNew  = report.visibleTotalNew ?? 0;
+      const total     = tot.total ?? 0;
+      const followUps = Math.max(total - totalNew, 0);
+
+      const totalTd     = document.createElement("td");
+      const totalNewTd  = document.createElement("td");
+      const followUpsTd = document.createElement("td");
+
+      totalTd.textContent     = String(total);
+      totalNewTd.textContent  = String(totalNew);
+      followUpsTd.textContent = String(followUps);
+      totalClients += total;
+
+      tr.appendChild(totalTd);
+      tr.appendChild(totalNewTd);
+      tr.appendChild(followUpsTd);
+
+      const actionsTd = document.createElement("td");
+      actionsTd.className = "actions-cell";
+
+      const viewBtn = document.createElement("button");
+      viewBtn.className = "btn-icon";
+      viewBtn.title = "Download single report PDF";
+      viewBtn.textContent = "⬇";
+      viewBtn.addEventListener("click", () => downloadSingleReportPDF(report));
+      actionsTd.appendChild(viewBtn);
+
+      tr.appendChild(actionsTd);
+      reportsBody.appendChild(tr);
+    });
+
+    reportsCountSpan.textContent = String(filteredReports.length);
+    totalClientsFilteredSpan.textContent = String(totalClients);
+  }
+
+  function addFooterToAllPages(doc) {
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(FOOTER_TEXT, 14, pageHeight - 8);
+    }
+  }
+
+  // SINGLE REPORT PDF
+  function downloadSingleReportPDF(report) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const bookings = Array.isArray(report.bookings) ? report.bookings : [];
+    const totalClients = bookings.length;
+    const totalNew     = bookings.reduce((acc, b) => acc + (bookingIsNew(b) ? 1 : 0), 0);
+    const totalFollow  = Math.max(totalClients - totalNew, 0);
+
+    const shiftText     = report.shiftLabel || report.shift || "";
+    const checkInRaw    = getField(report, ["checkInTime","checkIn","check_in","checkInDateTime"]);
+    const checkOutRaw   = getField(report, ["checkOutTime","checkOut","check_out","checkOutDateTime"]);
+    const checkIn       = formatDateTimeLike(checkInRaw);
+    const checkOut      = formatDateTimeLike(checkOutRaw);
+    const checkInStatus = getField(report, ["checkInStatus","checkIn_state","checkInStatusText"]);
+    const checkOutStatus= getField(report, ["checkOutStatus","checkOut_state","checkOutStatusText"]);
+
+    let y = 16;
+    doc.setFontSize(20);
+    doc.setFont("helvetica", "bold");
+    doc.text("Dr Amr Nofal Clinic", 14, y);
+    y += 10;
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Moderator: ${report.moderator || "-"}`, 14, y); y += 6;
+    doc.text(`Date: ${report.date || "-"}`, 14, y); y += 6;
+    doc.text(`Shift: ${shiftText || "-"}`, 14, y); y += 6;
+
+    if (checkIn) {
+      doc.text(`Check In: ${checkIn}`, 14, y); y += 6;
+    }
+    if (checkInStatus) {
+      doc.text(`Check In status: ${checkInStatus}`, 14, y); y += 6;
+    }
+    if (checkOut) {
+      doc.text(`Check Out: ${checkOut}`, 14, y); y += 6;
+    }
+    if (checkOutStatus) {
+      doc.text(`Check Out status: ${checkOutStatus}`, 14, y); y += 6;
+    }
+
+    y += 4;
+    doc.setFont("helvetica", "bold");
+    doc.text("Clients Summary", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.text(`Total clients: ${totalClients}`, 14, y); y += 6;
+    doc.text(`Total new: ${totalNew}`, 14, y); y += 6;
+    doc.text(`Total follow up: ${totalFollow}`, 14, y); y += 8;
+
+    const bookingsBody = bookings.map((b, idx) => {
+      const isNew   = bookingIsNew(b);
+      const status  = isNew ? "New" : "Follow up";
+      const bDate   = b.bookingDate || b.sessionDate || "";
+      return [
+        String(idx + 1),
+        b.name  || "",
+        b.phone || "",
+        bDate,
+        status,
+        b.marked ?? ""
+      ];
+    });
+
+    if (bookingsBody.length) {
+      doc.autoTable({
+        startY: y,
+        head: [["#", "Name", "Phone", "Booking Date", "Status", "Marked"]],
+        body: bookingsBody,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [34, 180, 255] }
+      });
+    }
+
+    addFooterToAllPages(doc);
+
+    const fileName =
+      `Dr-Amr-Nofal-Shift-${report.moderator || "Moderator"}-${report.date || "report"}.pdf`;
+    doc.save(fileName);
+  }
+
+  function downloadPerformancePDF() {
+    if (!filteredReports.length) {
+      alert("No reports in current filter.");
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    let y = 14;
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Dr Amr Nofal Performance – Summary", 14, y);
+    y += 8;
+
+    doc.setFontSize(10);
+    const mod       = filterModerator.value;
+    const from      = fromDateInput.value || "Any";
+    const to        = toDateInput.value || "Any";
+    const newFilter = filterNew.value || "All";
+    const newLabel  = newFilter === "FollowUp" ? "Follow up" : newFilter;
+
+    doc.text(
+      `Filter – Moderator: ${mod}, Status: ${newLabel}, Date mode: Report Date, From: ${from}, To: ${to}`,
+      14,
+      y
+    );
+    y += 8;
+
+    let totalClients = 0;
+    let totalNew     = 0;
+
+    filteredReports.forEach((r) => {
+      const vt   = r.visibleTotals || { total: 0 };
+      const tAll = vt.total || 0;
+      const tNew = r.visibleTotalNew ?? 0;
+      totalClients += tAll;
+      totalNew     += tNew;
+    });
+
+    const totalFollow = Math.max(totalClients - totalNew, 0);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Summary (current filter)", 14, y); y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.text(`Reports: ${filteredReports.length}`, 14, y); y += 5;
+    doc.text(`Total clients: ${totalClients}`, 14, y); y += 5;
+    doc.text(`Total new clients: ${totalNew}`, 14, y); y += 5;
+    doc.text(`Total follow ups: ${totalFollow}`, 14, y); y += 8;
+
+    const tableBody = filteredReports.map((r) => {
+      const vt   = r.visibleTotals || { total: 0 };
+      const tAll = vt.total ?? 0;
+      const tNew = r.visibleTotalNew ?? 0;
+      const tFol = Math.max(tAll - tNew, 0);
+      return [
+        r.date || "",
+        r.moderator || "",
+        r.shiftLabel || r.shift || "",
+        tAll,
+        tNew,
+        tFol
+      ];
+    });
+
+    doc.autoTable({
+      startY: y,
+      head: [["Date", "Moderator", "Shift", "Total clients", "Total new", "Total follow ups"]],
+      body: tableBody,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [56, 189, 248] }
+    });
+
+    addFooterToAllPages(doc);
+    const fileName = `Dr-Amr-Nofal-Performance-${mod}-${from}-${to}.pdf`;
+    doc.save(fileName);
+  }
+
+  // BOOKINGS TAB
+  function rebuildBookingsRows() {
+    bookingsTableBody.innerHTML = "";
+    currentBookingsRows = [];
+
+    const modVal   = bookingsModeratorFilter.value;
+    const statusVal= bookingsNewFilter.value;
+    const from     = bookingsFromDateInput.value;
+    const to       = bookingsToDateInput.value;
+
+    let newCount = 0, followCount = 0, surgeryCount = 0, attendedCount = 0;
+
+    allReports.forEach((report) => {
+      const bookings = Array.isArray(report.bookings) ? report.bookings : [];
+      bookings.forEach((b, idx) => {
+        const bookingDate = b.bookingDate || b.sessionDate || "";
+
+        if (from && (!bookingDate || bookingDate < from)) return;
+        if (to   && (!bookingDate || bookingDate > to))   return;
+
+        const isNew  = bookingIsNew(b);
+        const isSurg = bookingIsSurgery(b);
+        const isAtt  = bookingIsAttended(b);
+
+        if (statusVal === "New" && !isNew) return;
+        if (statusVal === "FollowUp" && isNew) return;
+        if (statusVal === "Surgery" && !isSurg) return;
+
+        if (modVal !== "All") {
+          const reportMod = (report.moderator || "").toLowerCase();
+          if (reportMod !== modVal.toLowerCase()) return;
+        }
+
+        if (isNew) newCount++;
+        else       followCount++;
+        if (isSurg)    surgeryCount++;
+        if (isAtt)     attendedCount++;
+
+        const statusText = isNew ? "New" : "Follow up";
+        const markedVal  = b.marked ?? "";
+
+        const rowData = {
+          "Name": b.name || "",
+          "Phone": b.phone || "",
+          "Booking Date": bookingDate,
+          "Status": statusText,
+          "Marked": markedVal,
+          "Attended": isAtt ? "Yes" : "",
+          "Surgery": isSurg ? "Yes" : ""
+        };
+
+        currentBookingsRows.push({
+          reportId: report.id,
+          bookingIndex: idx,
+          bookingRef: b,
+          attended: isAtt,
+          surgery: isSurg,
+          data: rowData
+        });
+      });
+    });
+
+    currentBookingsRows.sort((a, b) => {
+      const da = a.data["Booking Date"] || "";
+      const db = b.data["Booking Date"] || "";
+      if (!da && !db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return da.localeCompare(db);
+    });
+
+    currentBookingsRows.forEach((row, index) => {
+      const tr = document.createElement("tr");
+      tr.dataset.index = String(index);
+
+      function addCell(text) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+
+      addCell(row.data["Name"]);
+      addCell(row.data["Phone"]);
+      addCell(row.data["Booking Date"]);
+      addCell(row.data["Status"]);
+      addCell(row.data["Marked"]);
+
+      const attendedTd = document.createElement("td");
+      const attendedCb = document.createElement("input");
+      attendedCb.type = "checkbox";
+      attendedCb.checked = row.attended;
+      attendedCb.dataset.index = String(index);
+      attendedCb.addEventListener("change", (e) => {
+        const idx = parseInt(e.target.dataset.index, 10);
+        if (!Number.isNaN(idx) && currentBookingsRows[idx]) {
+          currentBookingsRows[idx].attended = e.target.checked;
+          currentBookingsRows[idx].data["Attended"] = e.target.checked ? "Yes" : "";
+          rebuildCountsFromRows();
+        }
+      });
+      attendedTd.appendChild(attendedCb);
+      tr.appendChild(attendedTd);
+
+      const surgeryTd = document.createElement("td");
+      const surgeryCb = document.createElement("input");
+      surgeryCb.type = "checkbox";
+      surgeryCb.checked = row.surgery;
+      surgeryCb.dataset.index = String(index);
+      surgeryCb.addEventListener("change", (e) => {
+        const idx = parseInt(e.target.dataset.index, 10);
+        if (!Number.isNaN(idx) && currentBookingsRows[idx]) {
+          currentBookingsRows[idx].surgery = e.target.checked;
+          currentBookingsRows[idx].data["Surgery"] = e.target.checked ? "Yes" : "";
+          rebuildCountsFromRows();
+        }
+      });
+      surgeryTd.appendChild(surgeryCb);
+      tr.appendChild(surgeryTd);
+
+      bookingsTableBody.appendChild(tr);
+    });
+
+    bookingsRowsCount.textContent    = String(currentBookingsRows.length);
+    bookingsNewCount.textContent     = String(newCount);
+    bookingsFollowCount.textContent  = String(followCount);
+    bookingsSurgeryCount.textContent = String(surgeryCount);
+    bookingsAttendedCount.textContent= String(attendedCount);
+  }
+
+  function rebuildCountsFromRows() {
+    let newCount = 0, followCount = 0, surgeryCount = 0, attendedCount = 0;
+    currentBookingsRows.forEach((row) => {
+      if (row.data["Status"] === "New") newCount++;
+      else followCount++;
+      if (row.surgery)  surgeryCount++;
+      if (row.attended) attendedCount++;
+    });
+    bookingsNewCount.textContent     = String(newCount);
+    bookingsFollowCount.textContent  = String(followCount);
+    bookingsSurgeryCount.textContent = String(surgeryCount);
+    bookingsAttendedCount.textContent= String(attendedCount);
+  }
+
+  function downloadBookingsExcel() {
+    if (!currentBookingsRows.length) {
+      alert("No bookings in current filter.");
+      return;
+    }
+    if (typeof XLSX === "undefined") {
+      alert("Excel export library (XLSX) is not loaded.");
+      return;
+    }
+
+    const header = [
+      "Name",
+      "Phone",
+      "Booking Date",
+      "Status",
+      "Marked",
+      "Attended",
+      "Surgery"
+    ];
+
+    const rowsPlain = currentBookingsRows.map(r => r.data);
+
+    rowsPlain.sort((a, b) => {
+      const da = a["Booking Date"] || "";
+      const db = b["Booking Date"] || "";
+      if (!da && !db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return da.localeCompare(db);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const sheet = XLSX.utils.json_to_sheet(rowsPlain, { header });
+
+    function autoFitColumns(ws, rows) {
+      const colWidths = header.map(h => h.length);
+      rows.forEach(row => {
+        header.forEach((h, idx) => {
+          const val = row[h] == null ? "" : String(row[h]);
+          if (val.length > colWidths[idx]) {
+            colWidths[idx] = val.length;
+          }
+        });
+      });
+      ws["!cols"] = colWidths.map(wch => ({ wch: wch + 2 }));
+    }
+
+    autoFitColumns(sheet, rowsPlain);
+    XLSX.utils.book_append_sheet(wb, sheet, "Bookings");
+    XLSX.writeFile(wb, "Dr Amr Nofal Bookings.xlsx");
+  }
+
+  async function saveBookingsAttended() {
+    if (!currentBookingsRows.length) {
+      alert("No booking rows to save.");
+      return;
+    }
+
+    try {
+      const batch = writeBatch(db);
+      const updatesByReport = new Map();
+
+      currentBookingsRows.forEach((row) => {
+        if (row.bookingIndex < 0) return;
+        if (!updatesByReport.has(row.reportId)) {
+          updatesByReport.set(row.reportId, new Map());
+        }
+        updatesByReport.get(row.reportId).set(row.bookingIndex, {
+          attended: row.attended,
+          surgery: row.surgery
+        });
+      });
+
+      updatesByReport.forEach((bookingMap, reportId) => {
+        const report = allReports.find(r => r.id === reportId);
+        if (!report || !Array.isArray(report.bookings)) return;
+
+        const newBookings = report.bookings.map((b, idx) => {
+          if (bookingMap.has(idx)) {
+            const updates = bookingMap.get(idx);
+            return { ...b, attended: updates.attended, surgery: updates.surgery };
+          }
+          return b;
+        });
+
+        const docRef = doc(db, "reports", reportId);
+        batch.update(docRef, { bookings: newBookings });
+      });
+
+      await batch.commit();
+      alert("Attended & surgery statuses saved successfully.");
+      await loadReports();
+    } catch (err) {
+      console.error(err);
+      alert("Error while saving attended/surgery statuses. Please try again.");
+    }
+  }
+
+  async function loadReports() {
+    try {
+      setConnectionStatus(true, "Connected");
+      errorBox.style.display = "none";
+      reportsBody.innerHTML = "";
+      reportsCountSpan.textContent = "0";
+      totalClientsFilteredSpan.textContent = "0";
+
+      const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+
+      allReports = snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data()
+      }));
+
+      filteredReports = allReports.slice();
+      applyFilters();
+      rebuildBookingsRows();
+
+      setConnectionStatus(true, "Connected");
+    } catch (e) {
+      console.error(e);
+      setConnectionStatus(false, "Error");
+      errorBox.style.display = "block";
+    }
+  }
+
+  function initTabs() {
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (tab === "performance") {
+          performanceTab.classList.add("active");
+          bookingsTab.classList.remove("active");
+        } else {
+          bookingsTab.classList.add("active");
+          performanceTab.classList.remove("active");
+          rebuildBookingsRows();
+        }
+      });
+    });
+  }
+
+  function initDashboardOnce() {
+    if (isDashboardInitialized) return;
+    isDashboardInitialized = true;
+
+    initTabs();
+    populateModeratorDropdown(filterModerator, true);
+    populateModeratorDropdown(bookingsModeratorFilter, true);
+
+    applyFiltersBtn.addEventListener("click", applyFilters);
+    resetFiltersBtn.addEventListener("click", () => {
+      filterModerator.value = "All";
+      filterNew.value = "All";
+      fromDateInput.value = "";
+      toDateInput.value   = "";
+      applyFilters();
+    });
+
+    downloadPerformanceBtn.addEventListener("click", downloadPerformancePDF);
+
+    bookingsApplyFiltersBtn.addEventListener("click", rebuildBookingsRows);
+    bookingsResetFiltersBtn.addEventListener("click", () => {
+      bookingsModeratorFilter.value = "All";
+      bookingsNewFilter.value       = "All";
+      bookingsFromDateInput.value   = "";
+      bookingsToDateInput.value     = "";
+      rebuildBookingsRows();
+    });
+
+    saveBookingsBtn.addEventListener("click", saveBookingsAttended);
+    downloadBookingsExcelBtn.addEventListener("click", downloadBookingsExcel);
+
+    loadReports();
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    const usernameInput = (loginUsername.value || "").trim();
+    const username = usernameInput.toLowerCase();
+    const password = (loginPassword.value || "").trim();
+
+    const expectedPassword = VALID_USERS[username];
+
+    if (expectedPassword && expectedPassword === password) {
+      loginError.style.display = "none";
+      loginShell.style.display = "none";
+      dashboardShell.style.display = "block";
+      initDashboardOnce();
+    } else {
+      loginError.style.display = "block";
+    }
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", handleLoginSubmit);
+  }
+</script>
+</body>
+</html>
