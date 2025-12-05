@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Dr Amr Nofal Clinic - Moderators Daily Report</title>
+  <title>Dr Amr Nofal Clinic</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <!-- jsPDF + AutoTable -->
@@ -11,16 +11,19 @@
 
   <style>
     :root {
-      --bg: #f5f7fb;
-      --card-bg: #ffffff;
-      --primary: #1f6feb;
-      --primary-dark: #164db3;
-      --border: #d6d9e0;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --bg: #0b1220;
+      --card-bg: #020617;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --primary-dark: #0891b2;
+      --border: #1f2937;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --danger-strong: #ef4444;
+      --success: #4ade80;
+      --success-strong: #22c55e;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.6);
     }
 
     * {
@@ -31,7 +34,7 @@
     body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at top, #e0ebff, #f5f7fb 40%);
+      background: radial-gradient(circle at top, #082f49, #020617 50%);
       min-height: 100vh;
       color: var(--text-main);
       display: flex;
@@ -42,14 +45,15 @@
     .app-shell {
       width: 100%;
       max-width: 980px;
-      margin: 16px;
+      margin: 18px 12px;
     }
 
     .card {
-      background: var(--card-bg);
+      background: radial-gradient(circle at top left, #0f172a, #020617 55%);
       border-radius: 24px;
       box-shadow: var(--shadow-soft);
       padding: 20px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
 
     @media (min-width: 768px) {
@@ -97,12 +101,13 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      background: rgba(15, 23, 42, 0.8);
     }
 
     .step-pill.active {
-      background: rgba(31, 111, 235, 0.08);
+      background: var(--primary-soft);
       border-color: var(--primary);
-      color: var(--primary-dark);
+      color: var(--primary);
       font-weight: 600;
     }
 
@@ -114,7 +119,7 @@
       justify-content: center;
       align-items: center;
       font-size: 0.7rem;
-      background: #e5edff;
+      background: rgba(15, 23, 42, 0.85);
     }
 
     .form-grid {
@@ -145,6 +150,7 @@
 
     input[type="text"],
     input[type="tel"],
+    input[type="number"],
     input[type="date"],
     select {
       width: 100%;
@@ -153,15 +159,20 @@
       border: 1px solid var(--border);
       font-size: 0.9rem;
       outline: none;
-      background: #f9fafb;
+      background: #020617;
+      color: var(--text-main);
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #6b7280;
     }
 
     input:focus,
     select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 1px rgba(31, 111, 235, 0.15);
-      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      background: #020617;
     }
 
     .small-hint {
@@ -180,29 +191,31 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.1s ease;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.1s ease, opacity 0.15s ease;
       white-space: nowrap;
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(31, 111, 235, 0.25);
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      box-shadow: 0 12px 24px rgba(56, 189, 248, 0.4);
     }
 
     .btn-primary:hover {
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
       transform: translateY(-1px);
-      box-shadow: 0 10px 22px rgba(31, 111, 235, 0.32);
+      box-shadow: 0 16px 30px rgba(56, 189, 248, 0.55);
     }
 
     .btn-secondary {
-      background: #eef2ff;
-      color: var(--primary-dark);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background: #e0e7ff;
+      background: rgba(15, 23, 42, 1);
+      color: var(--text-main);
     }
 
     .btn-ghost {
@@ -212,11 +225,11 @@
       padding-block: 7px;
       font-weight: 500;
       color: var(--danger);
-      border: 1px solid rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
 
     .btn-ghost:hover {
-      background: rgba(220, 38, 38, 0.05);
+      background: rgba(239, 68, 68, 0.08);
     }
 
     .btn-block {
@@ -244,8 +257,9 @@
       margin-top: 4px;
       border-radius: 999px;
       padding: 4px 10px;
-      background: #f3f4f6;
+      background: rgba(15, 23, 42, 0.9);
       color: var(--text-muted);
+      border: 1px solid var(--border);
     }
 
     .check-status span.dot {
@@ -256,8 +270,9 @@
     }
 
     .check-status.early {
-      background: #ecfdf3;
-      color: var(--success);
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--success-strong);
+      border-color: rgba(34, 197, 94, 0.4);
     }
 
     .check-status.early span.dot {
@@ -265,8 +280,9 @@
     }
 
     .check-status.late {
-      background: #fef2f2;
-      color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger-strong);
+      border-color: rgba(239, 68, 68, 0.5);
     }
 
     .check-status.late span.dot {
@@ -274,12 +290,13 @@
     }
 
     .check-status.ontime {
-      background: #eff6ff;
-      color: var(--primary-dark);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--primary);
+      border-color: rgba(56, 189, 248, 0.5);
     }
 
     .check-status.ontime span.dot {
-      background: var(--primary-dark);
+      background: var(--primary);
     }
 
     .check-display {
@@ -296,11 +313,10 @@
       display: block;
     }
 
-    /* Bookings table */
     .table-wrapper {
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: #f9fafb;
+      background: radial-gradient(circle at top left, #020617, #020617 50%);
       padding: 10px;
       overflow-x: auto;
     }
@@ -309,36 +325,25 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.8rem;
-      min-width: 520px;
+      min-width: 620px;
+      color: var(--text-main);
     }
 
     th,
     td {
       padding: 6px 8px;
       text-align: left;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #111827;
     }
 
     thead {
-      background: #eef2ff;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.7));
     }
 
     th {
       font-weight: 600;
       font-size: 0.78rem;
       color: var(--text-muted);
-    }
-
-    td input,
-    td select {
-      font-size: 0.78rem;
-      padding: 4px 6px;
-      border-radius: 8px;
-    }
-
-    td input[type="checkbox"] {
-      width: auto;
-      transform: scale(1.1);
     }
 
     .table-footer {
@@ -358,9 +363,10 @@
       gap: 6px;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #eef2ff;
+      background: rgba(15, 23, 42, 0.9);
       font-size: 0.78rem;
-      color: var(--primary-dark);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.4);
     }
 
     .badge strong {
@@ -368,8 +374,26 @@
     }
 
     .divider {
-      border-top: 1px dashed #e5e7eb;
+      border-top: 1px dashed #1f2937;
       margin: 12px 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #4ade80;
     }
 
     @media (max-width: 600px) {
@@ -386,7 +410,7 @@
       }
 
       table {
-        min-width: 480px;
+        min-width: 580px;
       }
 
       .footer-actions {
@@ -402,6 +426,76 @@
         width: 100%;
       }
     }
+
+    .app-footer {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px dashed #1f2937;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* MODAL (Add / Edit Client) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal {
+      background: #020617;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 18px 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .marked-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .marked-pill.on {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--primary);
+    }
+
+    .marked-pill.off {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      border-color: rgba(148, 163, 184, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -409,8 +503,8 @@
   <div class="card">
     <div class="header">
       <div class="title-block">
-        <h1>Moderators Daily Report</h1>
-        <span>Dr Amr Nofal Clinic – Track attendance & bookings.</span>
+        <h1>Dr Amr Nofal Clinic</h1>
+        <span>Moderators Daily Report & Bookings.</span>
       </div>
       <div class="step-indicator">
         <div class="step-pill active" data-step-pill="1">
@@ -429,13 +523,13 @@
     <section class="section active" id="section-1">
       <div class="form-grid">
         <div class="field">
-          <label for="reportDate">Date<span style="color:#dc2626">*</span></label>
+          <label for="reportDate">Date<span style="color:#f97373">*</span></label>
           <input type="date" id="reportDate" required />
           <div class="small-hint">Select report date (defaults to today).</div>
         </div>
 
         <div class="field">
-          <label for="moderatorName">Moderator Name<span style="color:#dc2626">*</span></label>
+          <label for="moderatorName">Moderator Name<span style="color:#f97373">*</span></label>
           <select id="moderatorName" required>
             <option value="">Select moderator</option>
             <option>Manar</option>
@@ -444,7 +538,7 @@
         </div>
 
         <div class="field">
-          <label for="shift">Shift<span style="color:#dc2626">*</span></label>
+          <label for="shift">Shift<span style="color:#f97373">*</span></label>
           <select id="shift" required>
             <option value="">Select shift</option>
             <option value="10-18">10 am : 6 pm</option>
@@ -468,7 +562,7 @@
 
       <!-- Cover details -->
       <div id="coverDetails" style="margin-top:16px; display:none;">
-        <div class="divider"></div>
+        <div class="divider"></"></div>
         <div style="font-size:0.9rem; font-weight:600; margin-bottom:8px;">
           Cover details
         </div>
@@ -505,9 +599,9 @@
     <!-- SECTION 2 -->
     <section class="section" id="section-2">
       <div style="margin-bottom:10px;">
-        <strong>Bookings Details – Dr Amr Nofal Clinic</strong>
+        <strong>Bookings Details</strong>
         <div class="small-hint">
-          Add all clients handled during this shift.
+          Table is view only. Use <strong>Add client</strong> to add or edit bookings.
         </div>
       </div>
 
@@ -518,13 +612,13 @@
             <th>#</th>
             <th>Name</th>
             <th>Phone</th>
-            <th>Session Date</th>
-            <th>Checked</th>
+            <th>Booking Date</th>
+            <th>Status</th>
+            <th>Marked</th>
             <th>Actions</th>
           </tr>
           </thead>
           <tbody id="bookingsBody">
-          <!-- Rows added dynamically -->
           </tbody>
         </table>
       </div>
@@ -569,9 +663,11 @@
         <div class="field">
           <label>Summary</label>
           <div class="small-hint">
-            When you’re ready, click <strong>Send Data</strong> to generate the PDF report
-            with all shift & bookings details for Dr Amr Nofal Clinic.<br>
-            Use <strong>New Session</strong> to clear everything and start a fresh day.
+            Click <strong>Send Data</strong> to generate the PDF and sync this report to the admin dashboard.
+          </div>
+          <div style="margin-top:8px;" class="status-chip">
+            <span class="status-dot"></span>
+            <span id="syncStatusText">Ready</span>
           </div>
         </div>
       </div>
@@ -582,23 +678,92 @@
         <button type="button" id="backTo2" class="btn btn-secondary btn-block-mobile">
           ← Back
         </button>
-        <button type="button" id="newSessionBtn" class="btn btn-secondary btn-block-mobile">
-          ✨ New Session
-        </button>
         <button type="button" id="sendDataBtn" class="btn btn-primary btn-block btn-block-mobile">
-          📄 Send Data (Generate PDF)
+          📄 Send Data (PDF + Sync)
+        </button>
+        <button type="button" id="newSessionBtn" class="btn btn-secondary btn-block-mobile">
+          New session
         </button>
       </div>
     </section>
+
+    <!-- APP FOOTER (UI) -->
+    <div class="app-footer">
+      Mods Online Web App - Developed By AB Graphics and More - By Mohamed Hakim - Baraa Atef - Zaki Radwan ©
+    </div>
   </div>
 </div>
 
-<script>
-  const STORAGE_KEY = "dr_amr_nofal_clinic_report";
+<!-- MODAL: Add / Edit Client -->
+<div id="clientModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="clientModalTitle">Add client</h2>
+      <button type="button" id="closeClientModalBtn" class="btn btn-ghost">✕</button>
+    </div>
+    <form id="clientForm">
+      <div class="field">
+        <label for="clientName">Name<span style="color:#f97373">*</span></label>
+        <input type="text" id="clientName" required placeholder="Client name" />
+      </div>
+      <div class="field">
+        <label for="clientPhone">Phone<span style="color:#f97373">*</span></label>
+        <input type="tel" id="clientPhone" required placeholder="Phone" />
+      </div>
+      <div class="field">
+        <label for="clientBookingDate">Booking Date<span style="color:#f97373">*</span></label>
+        <input type="date" id="clientBookingDate" required />
+      </div>
+      <div class="field">
+        <label for="clientStatus">Status</label>
+        <select id="clientStatus">
+          <option value="New">New</option>
+          <option value="Follow up">Follow up</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>
+          <input type="checkbox" id="clientMarked" />
+          Marked
+        </label>
+        <div class="small-hint">Use Marked to highlight important bookings.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelClientBtn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="saveClientBtn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FIREBASE + LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDpG7Ja5HCfU2RnGJuxXU5ypPA7JKgYY7U",
+    authDomain: "clinic-725a7.firebaseapp.com",
+    projectId: "clinic-725a7",
+    storageBucket: "clinic-725a7.firebasestorage.app",
+    messagingSenderId: "644725580556",
+    appId: "1:644725580556:web:a5947d966e711888125f29",
+    measurementId: "G-82J5FZ1M07"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
 
   // --- State ---
   let checkInTime = null;
   let checkOutTime = null;
+  let activeStep = 1;
+  let editingRow = null; // for modal edit
 
   // DOM shortcuts
   const section1 = document.getElementById("section-1");
@@ -632,18 +797,138 @@
   const bookingsBody = document.getElementById("bookingsBody");
   const totalClientsSpan = document.getElementById("totalClients");
 
-  // --- Helpers ---
+  const syncStatusText = document.getElementById("syncStatusText");
+
+  // Modal DOM
+  const clientModal = document.getElementById("clientModal");
+  const clientModalTitle = document.getElementById("clientModalTitle");
+  const clientForm = document.getElementById("clientForm");
+  const clientNameInput = document.getElementById("clientName");
+  const clientPhoneInput = document.getElementById("clientPhone");
+  const clientBookingDateInput = document.getElementById("clientBookingDate");
+  const clientStatusSelect = document.getElementById("clientStatus");
+  const clientMarkedCheckbox = document.getElementById("clientMarked");
+  const closeClientModalBtn = document.getElementById("closeClientModalBtn");
+  const cancelClientBtn = document.getElementById("cancelClientBtn");
+
+  // -------- Local Storage --------
+  const STORAGE_KEY = "scarGroupModeratorsSessionV1";
+
+  function pad2(num) {
+    return num.toString().padStart(2, "0");
+  }
+
+  function saveSessionToLocalStorage() {
+    try {
+      const payload = {
+        date: reportDateInput.value || "",
+        moderator: moderatorSelect.value || "",
+        shiftValue: shiftSelect.value || "",
+        coverFor: coverForInput.value || "",
+        coverShift: coverShiftInput.value || "",
+        checkInTime: checkInTime ? checkInTime.toISOString() : null,
+        checkOutTime: checkOutTime ? checkOutTime.toISOString() : null,
+        bookings: collectBookingsData(),
+        activeStep
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      console.error("Error saving session to localStorage", e);
+    }
+  }
+
+  function clearSessionFromLocalStorage() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      console.error("Error clearing session from localStorage", e);
+    }
+  }
+
+  function loadSessionFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        setActiveSection(1);
+        return;
+      }
+      const saved = JSON.parse(raw);
+      if (!saved) {
+        setActiveSection(1);
+        return;
+      }
+
+      if (saved.date) reportDateInput.value = saved.date;
+      if (saved.moderator) moderatorSelect.value = saved.moderator;
+      if (saved.shiftValue) shiftSelect.value = saved.shiftValue;
+
+      if (shiftSelect.value === "cover") {
+        coverDetails.style.display = "block";
+        coverForInput.value = saved.coverFor || "";
+        coverShiftInput.value = saved.coverShift || "";
+      }
+
+      // restore bookings (view-only rows)
+      bookingsBody.innerHTML = "";
+      if (Array.isArray(saved.bookings) && saved.bookings.length) {
+        saved.bookings.forEach((b) => {
+          createBookingRowFromData(b);
+        });
+        normalizeBookingRowIndices();
+      }
+
+      const dateStr = reportDateInput.value;
+      const shiftValue = shiftSelect.value;
+      const { start, end } = getShiftTimes(dateStr, shiftValue);
+
+      if (saved.checkInTime) {
+        checkInTime = new Date(saved.checkInTime);
+        checkInDisplay.textContent = `Checked in at: ${formatDateTime(checkInTime)}`;
+        if (!start || shiftValue === "cover") {
+          checkInStatus.style.display = "inline-flex";
+          checkInStatus.classList.remove("early", "late", "ontime");
+          checkInStatus.classList.add("ontime");
+          checkInStatus.querySelector(".text").textContent = "No reference shift (cover).";
+        } else {
+          const diffMinutes = (checkInTime - start) / (1000 * 60);
+          setStatusElement(checkInStatus, diffMinutes, "in", false);
+        }
+      }
+
+      if (saved.checkOutTime) {
+        checkOutTime = new Date(saved.checkOutTime);
+        checkOutDisplay.textContent = `Checked out at: ${formatDateTime(checkOutTime)}`;
+        if (!end || shiftValue === "cover") {
+          checkOutStatus.style.display = "inline-flex";
+          checkOutStatus.classList.remove("early", "late", "ontime");
+          checkOutStatus.classList.add("ontime");
+          checkOutStatus.querySelector(".text").textContent = "No reference shift (cover).";
+        } else {
+          const diffMinutes = (checkOutTime - end) / (1000 * 60);
+          setStatusElement(checkOutStatus, diffMinutes, "out", true);
+        }
+      }
+
+      if (typeof saved.activeStep === "number" && saved.activeStep >= 1 && saved.activeStep <= 3) {
+        setActiveSection(saved.activeStep);
+      } else {
+        setActiveSection(1);
+      }
+    } catch (e) {
+      console.error("Error loading session from localStorage", e);
+      setActiveSection(1);
+    }
+  }
+
   function setActiveSection(step) {
+    activeStep = step;
     [section1, section2, section3].forEach((sec, idx) => {
       sec.classList.toggle("active", idx + 1 === step);
     });
     stepPills.forEach((pill) => {
       pill.classList.toggle("active", Number(pill.dataset.stepPill) === step);
     });
-  }
-
-  function pad2(num) {
-    return num.toString().padStart(2, "0");
+    saveSessionToLocalStorage();
   }
 
   function formatDateTime(dt) {
@@ -672,13 +957,12 @@
     } else if (shiftValue === "18-2") {
       start = new Date(year, month - 1, day, 18, 0, 0);
       end = new Date(year, month - 1, day, 2, 0, 0);
-      end.setDate(end.getDate() + 1); // 2 am next day
+      end.setDate(end.getDate() + 1);
     }
-
     return { start, end };
   }
 
-  function setStatusElement(el, diffMinutes, invertColors = false) {
+  function setStatusElement(el, diffMinutes, typeLabel, invertColors = false) {
     if (!el) return;
 
     el.style.display = "inline-flex";
@@ -691,12 +975,10 @@
     }
 
     if (diffMinutes > 2) {
-      // late
       const cls = invertColors ? "early" : "late";
       el.classList.add(cls);
       textSpan.textContent = `Late by ${Math.round(diffMinutes)} min`;
     } else if (diffMinutes < -2) {
-      // early
       const cls = invertColors ? "late" : "early";
       el.classList.add(cls);
       textSpan.textContent = `Early by ${Math.abs(Math.round(diffMinutes))} min`;
@@ -711,238 +993,320 @@
     totalClientsSpan.textContent = rows.length.toString();
   }
 
-  function attachRowEvents(row) {
-    row.querySelectorAll("input, select").forEach((el) => {
-      el.addEventListener("input", saveState);
-      el.addEventListener("change", saveState);
+  function normalizeBookingRowIndices() {
+    const rows = Array.from(bookingsBody.children);
+    rows.forEach((tr, idx) => {
+      const idxCell = tr.querySelector("td");
+      if (idxCell) idxCell.textContent = (idx + 1).toString();
     });
+    updateTotalClients();
   }
 
-  function createBookingRow(data) {
+  function createBookingRowFromData(b) {
     const row = document.createElement("tr");
 
+    // store data on row dataset
+    row.dataset.name = b.name || "";
+    row.dataset.phone = b.phone || "";
+    row.dataset.bookingDate = b.bookingDate || "";
+    row.dataset.status = b.status || "New";
+    row.dataset.marked = b.marked === "Yes" ? "Yes" : "No";
+
+    // 0 - index (filled later)
     const indexCell = document.createElement("td");
-    indexCell.textContent = (bookingsBody.children.length + 1).toString();
+    indexCell.textContent = ""; // will be set by normalizeBookingRowIndices
     row.appendChild(indexCell);
 
-    // Name
+    // 1 - name
     const nameCell = document.createElement("td");
-    const nameInput = document.createElement("input");
-    nameInput.type = "text";
-    nameInput.placeholder = "Client name";
-    nameInput.value = data?.name || "";
-    nameCell.appendChild(nameInput);
+    nameCell.textContent = row.dataset.name;
     row.appendChild(nameCell);
 
-    // Phone
+    // 2 - phone
     const phoneCell = document.createElement("td");
-    const phoneInput = document.createElement("input");
-    phoneInput.type = "tel";
-    phoneInput.placeholder = "Phone";
-    phoneInput.value = data?.phone || "";
-    phoneCell.appendChild(phoneInput);
+    phoneCell.textContent = row.dataset.phone;
     row.appendChild(phoneCell);
 
-    // Session Date
-    const sessionDateCell = document.createElement("td");
-    const sessionDateInput = document.createElement("input");
-    sessionDateInput.type = "date";
-    sessionDateInput.value = data?.sessionDate || "";
-    sessionDateCell.appendChild(sessionDateInput);
-    row.appendChild(sessionDateCell);
+    // 3 - booking date
+    const bookingDateCell = document.createElement("td");
+    bookingDateCell.textContent = row.dataset.bookingDate;
+    row.appendChild(bookingDateCell);
 
-    // Checked
-    const checkedCell = document.createElement("td");
-    const checkedCheckbox = document.createElement("input");
-    checkedCheckbox.type = "checkbox";
-    checkedCheckbox.checked = data?.checked === true;
-    checkedCell.appendChild(checkedCheckbox);
-    row.appendChild(checkedCell);
+    // 4 - status
+    const statusCell = document.createElement("td");
+    statusCell.textContent = row.dataset.status;
+    row.appendChild(statusCell);
 
-    // Actions
+    // 5 - marked
+    const markedCell = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = "marked-pill " + (row.dataset.marked === "Yes" ? "on" : "off");
+    pill.textContent = row.dataset.marked === "Yes" ? "Marked" : "Not marked";
+    markedCell.appendChild(pill);
+    row.appendChild(markedCell);
+
+    // 6 - actions
     const actionsCell = document.createElement("td");
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn btn-secondary";
+    editBtn.style.marginRight = "6px";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", () => {
+      openClientModal("edit", row);
+    });
+
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "btn btn-ghost";
     deleteBtn.textContent = "Delete";
     deleteBtn.addEventListener("click", () => {
-      row.remove();
-      // re-index rows
-      Array.from(bookingsBody.children).forEach((tr, idx) => {
-        tr.firstChild.textContent = (idx + 1).toString();
-      });
-      updateTotalClients();
-      saveState();
+      if (confirm("Delete this booking?")) {
+        row.remove();
+        normalizeBookingRowIndices();
+        saveSessionToLocalStorage();
+      }
     });
+
+    actionsCell.appendChild(editBtn);
     actionsCell.appendChild(deleteBtn);
     row.appendChild(actionsCell);
 
     bookingsBody.appendChild(row);
-    attachRowEvents(row);
-    updateTotalClients();
+  }
+
+  function updateRowFromData(row, b) {
+    row.dataset.name = b.name || "";
+    row.dataset.phone = b.phone || "";
+    row.dataset.bookingDate = b.bookingDate || "";
+    row.dataset.status = b.status || "New";
+    row.dataset.marked = b.marked === "Yes" ? "Yes" : "No";
+
+    const tds = row.querySelectorAll("td");
+    // index is tds[0]
+    tds[1].textContent = row.dataset.name;
+    tds[2].textContent = row.dataset.phone;
+    tds[3].textContent = row.dataset.bookingDate;
+    tds[4].textContent = row.dataset.status;
+
+    const markedCell = tds[5];
+    markedCell.innerHTML = "";
+    const pill = document.createElement("span");
+    pill.className = "marked-pill " + (row.dataset.marked === "Yes" ? "on" : "off");
+    pill.textContent = row.dataset.marked === "Yes" ? "Marked" : "Not marked";
+    markedCell.appendChild(pill);
   }
 
   function collectBookingsData() {
     const rows = bookingsBody.querySelectorAll("tr");
     const data = [];
     rows.forEach((tr, idx) => {
-      const tds = tr.querySelectorAll("td");
-      const nameInput = tds[1].querySelector("input");
-      const phoneInput = tds[2].querySelector("input");
-      const dateInput = tds[3].querySelector("input");
-      const checkedCheckbox = tds[4].querySelector("input[type='checkbox']");
-
       data.push({
         index: idx + 1,
-        name: nameInput.value.trim(),
-        phone: phoneInput.value.trim(),
-        sessionDate: dateInput.value || "",
-        checked: !!checkedCheckbox.checked,
+        name: tr.dataset.name || "",
+        phone: tr.dataset.phone || "",
+        bookingDate: tr.dataset.bookingDate || "",
+        status: tr.dataset.status || "New",
+        marked: tr.dataset.marked === "Yes" ? "Yes" : "No",
       });
     });
     return data;
   }
 
-  function saveState() {
-    const bookings = collectBookingsData();
-    const state = {
-      reportDate: reportDateInput.value || "",
-      moderator: moderatorSelect.value || "",
-      shift: shiftSelect.value || "",
-      coverFor: coverForInput.value || "",
-      coverShift: coverShiftInput.value || "",
-      checkInTime: checkInTime ? checkInTime.toISOString() : null,
-      checkOutTime: checkOutTime ? checkOutTime.toISOString() : null,
-      bookings,
-      activeSection:
-        section1.classList.contains("active") ? 1 :
-        section2.classList.contains("active") ? 2 : 3
+  function computeTotals(bookings) {
+    return {
+      total: bookings.length
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-
+  async function saveReportToFirestore(payload) {
     try {
-      const state = JSON.parse(raw);
-
-      if (state.reportDate) reportDateInput.value = state.reportDate;
-      if (state.moderator) moderatorSelect.value = state.moderator;
-      if (state.shift) shiftSelect.value = state.shift;
-
-      if (state.shift === "cover") {
-        coverDetails.style.display = "block";
-      } else {
-        coverDetails.style.display = "none";
-      }
-
-      if (state.coverFor) coverForInput.value = state.coverFor;
-      if (state.coverShift) coverShiftInput.value = state.coverShift;
-
-      if (state.checkInTime) {
-        checkInTime = new Date(state.checkInTime);
-        checkInDisplay.textContent = "Checked in at: " + formatDateTime(checkInTime);
-        const { start } = getShiftTimes(reportDateInput.value, shiftSelect.value);
-        if (start && shiftSelect.value !== "cover") {
-          const diffMinutes = (checkInTime - start) / (1000 * 60);
-          setStatusElement(checkInStatus, diffMinutes, false);
-        } else if (shiftSelect.value === "cover") {
-          checkInStatus.style.display = "inline-flex";
-          checkInStatus.classList.add("ontime");
-          checkInStatus.querySelector(".text").textContent = "No reference shift (cover).";
-        }
-      }
-
-      if (state.checkOutTime) {
-        checkOutTime = new Date(state.checkOutTime);
-        checkOutDisplay.textContent = "Checked out at: " + formatDateTime(checkOutTime);
-        const { end } = getShiftTimes(reportDateInput.value, shiftSelect.value);
-        if (end && shiftSelect.value !== "cover") {
-          const diffMinutes = (checkOutTime - end) / (1000 * 60);
-          // invert colors for checkout
-          setStatusElement(checkOutStatus, diffMinutes, true);
-        } else if (shiftSelect.value === "cover") {
-          checkOutStatus.style.display = "inline-flex";
-          checkOutStatus.classList.add("ontime");
-          checkOutStatus.querySelector(".text").textContent = "No reference shift (cover).";
-        }
-      }
-
-      bookingsBody.innerHTML = "";
-      if (Array.isArray(state.bookings)) {
-        state.bookings.forEach((b) => createBookingRow(b));
-      }
-
-      updateTotalClients();
-
-      const step = state.activeSection || 1;
-      setActiveSection(step);
-    } catch (e) {
-      console.error("Failed to load state", e);
+      syncStatusText.textContent = "Syncing with database…";
+      await addDoc(collection(db, "reports"), payload);
+      syncStatusText.textContent = "Synced ✔";
+      return true;
+    } catch (err) {
+      console.error("Error saving report:", err);
+      syncStatusText.textContent = "Saved locally – DB error";
+      alert("PDF generated but could not sync to database: " + (err.message || err));
+      return false;
     }
   }
 
-  function resetAll() {
-    localStorage.removeItem(STORAGE_KEY);
+  function addPdfFooter(doc) {
+    const footerText =
+      "Mods Online Web App - Developed By AB Graphics and More - By Mohamed Hakim - Baraa Atef - Zaki Radwan ©";
+    const pageCount = doc.internal.getNumberOfPages();
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
 
-    // reset header
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = pad2(today.getMonth() + 1);
-    const dd = pad2(today.getDate());
-    reportDateInput.value = `${yyyy}-${mm}-${dd}`;
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.text(footerText, 14, 285);
+    }
+  }
+
+  function generatePDF(payload) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const {
+      moderator,
+      date,
+      shiftLabel,
+      cover,
+      checkIn,
+      checkOut,
+      totals,
+      bookings
+    } = payload;
+
+    let y = 14;
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Dr Amr Nofal Clinic", 14, y);
+    y += 8;
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Moderator: ${moderator || "-"}`, 14, y); y += 6;
+    doc.text(`Date: ${date || "-"}`, 14, y); y += 6;
+    doc.text(`Shift: ${shiftLabel || "-"}`, 14, y); y += 6;
+
+    if (cover) {
+      doc.text(`Covering for: ${cover.coverFor || "-"}`, 14, y); y += 6;
+      doc.text(`Covered shift: ${cover.coverShiftLabel || "-"}`, 14, y); y += 6;
+    }
+
+    doc.text(`Check In: ${checkIn.formatted || "-"}`, 14, y); y += 6;
+    if (checkIn.diffMinutes != null) {
+      const d = checkIn.diffMinutes;
+      const inText =
+        d > 2 ? `Late by ${Math.round(d)} min`
+        : d < -2 ? `Early by ${Math.abs(Math.round(d))} min`
+        : "On time";
+      doc.text(`Check In status: ${inText}`, 14, y); y += 6;
+    }
+
+    doc.text(`Check Out: ${checkOut.formatted || "-"}`, 14, y); y += 6;
+    if (checkOut.diffMinutes != null) {
+      const d = checkOut.diffMinutes;
+      const outText =
+        d > 2 ? `Late by ${Math.round(d)} min`
+        : d < -2 ? `Early by ${Math.abs(Math.round(d))} min`
+        : "On time";
+      doc.text(`Check Out status: ${outText}`, 14, y); y += 8;
+    } else {
+      y += 4;
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Clients Summary", 14, y); y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.text(`Total clients: ${totals.total}`, 14, y); y += 6;
+
+    const tableBody = bookings.map((b) => [
+      b.index.toString(),
+      b.name,
+      b.phone,
+      b.bookingDate,
+      b.status,
+      b.marked,
+    ]);
+
+    doc.autoTable({
+      startY: y,
+      head: [["#", "Name", "Phone", "Booking Date", "Status", "Marked"]],
+      body: tableBody,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [56, 189, 248] },
+    });
+
+    // Footer on all PDF pages
+    addPdfFooter(doc);
+
+    const fileName = `${moderator || "Moderator"}-${date || "report"}-DrAmrNofalClinic.pdf`;
+    doc.save(fileName);
+  }
+
+  function clearAllFields() {
+    clearSessionFromLocalStorage();
+
+    reportDateInput.value = "";
     moderatorSelect.value = "";
     shiftSelect.value = "";
     coverForInput.value = "";
     coverShiftInput.value = "";
     coverDetails.style.display = "none";
-
-    // reset check in/out
+    bookingsBody.innerHTML = "";
+    updateTotalClients();
     checkInTime = null;
     checkOutTime = null;
     checkInDisplay.textContent = "Not checked in yet.";
     checkOutDisplay.textContent = "Not checked out yet.";
     checkInStatus.style.display = "none";
     checkOutStatus.style.display = "none";
-    checkInStatus.className = "check-status";
-    checkOutStatus.className = "check-status";
+    syncStatusText.textContent = "Ready";
 
-    // reset bookings
-    bookingsBody.innerHTML = "";
-    updateTotalClients();
-
-    setActiveSection(1);
-  }
-
-  // --- Event wiring ---
-  document.addEventListener("DOMContentLoaded", () => {
-    // Default date -> today if nothing saved
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = pad2(today.getMonth() + 1);
     const dd = pad2(today.getDate());
     reportDateInput.value = `${yyyy}-${mm}-${dd}`;
 
-    // load saved state (if any)
-    loadState();
+    setActiveSection(1);
+  }
 
-    // header changes -> save state
-    [reportDateInput, moderatorSelect, shiftSelect, coverForInput, coverShiftInput].forEach((el) => {
-      el.addEventListener("change", () => {
-        if (el === shiftSelect) {
-          if (shiftSelect.value === "cover") {
-            coverDetails.style.display = "block";
-          } else {
-            coverDetails.style.display = "none";
-          }
-        }
-        saveState();
-      });
+  // ---- Modal helpers ----
+  function openClientModal(mode, row = null) {
+    editingRow = row;
+    if (mode === "edit" && row) {
+      clientModalTitle.textContent = "Edit client";
+      clientNameInput.value = row.dataset.name || "";
+      clientPhoneInput.value = row.dataset.phone || "";
+      clientBookingDateInput.value = row.dataset.bookingDate || "";
+      clientStatusSelect.value = row.dataset.status || "New";
+      clientMarkedCheckbox.checked = row.dataset.marked === "Yes";
+    } else {
+      clientModalTitle.textContent = "Add client";
+      clientForm.reset();
+      clientStatusSelect.value = "New";
+      clientMarkedCheckbox.checked = false;
+    }
+    clientModal.style.display = "flex";
+  }
+
+  function closeClientModal() {
+    clientModal.style.display = "none";
+    editingRow = null;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = pad2(today.getMonth() + 1);
+    const dd = pad2(today.getDate());
+    if (!reportDateInput.value) {
+      reportDateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    shiftSelect.addEventListener("change", () => {
+      if (shiftSelect.value === "cover") {
+        coverDetails.style.display = "block";
+      } else {
+        coverDetails.style.display = "none";
+        coverForInput.value = "";
+        coverShiftInput.value = "";
+      }
+      saveSessionToLocalStorage();
     });
 
-    // Check in
+    reportDateInput.addEventListener("change", saveSessionToLocalStorage);
+    moderatorSelect.addEventListener("change", saveSessionToLocalStorage);
+    coverForInput.addEventListener("change", saveSessionToLocalStorage);
+    coverShiftInput.addEventListener("change", saveSessionToLocalStorage);
+
     checkInBtn.addEventListener("click", () => {
       const dateStr = reportDateInput.value;
       const shiftValue = shiftSelect.value;
@@ -959,12 +1323,11 @@
         checkInStatus.querySelector(".text").textContent = "No reference shift (cover).";
       } else {
         const diffMinutes = (now - start) / (1000 * 60);
-        setStatusElement(checkInStatus, diffMinutes, false);
+        setStatusElement(checkInStatus, diffMinutes, "in", false);
       }
-      saveState();
+      saveSessionToLocalStorage();
     });
 
-    // Check out
     checkOutBtn.addEventListener("click", () => {
       const dateStr = reportDateInput.value;
       const shiftValue = shiftSelect.value;
@@ -981,13 +1344,11 @@
         checkOutStatus.querySelector(".text").textContent = "No reference shift (cover).";
       } else {
         const diffMinutes = (now - end) / (1000 * 60);
-        // invert colors: leaving early = red, leaving late = green
-        setStatusElement(checkOutStatus, diffMinutes, true);
+        setStatusElement(checkOutStatus, diffMinutes, "out", true);
       }
-      saveState();
+      saveSessionToLocalStorage();
     });
 
-    // Navigation
     nextTo2Btn.addEventListener("click", () => {
       if (!reportDateInput.value) {
         alert("Please select the report date.");
@@ -1003,7 +1364,7 @@
       }
       if (shiftSelect.value === "cover") {
         if (!coverForInput.value) {
-          alert("Please select who you're covering for.");
+          alert("Please select who you are covering for.");
           return;
         }
         if (!coverShiftInput.value) {
@@ -1016,39 +1377,58 @@
         return;
       }
       setActiveSection(2);
-      saveState();
     });
 
-    backTo1Btn.addEventListener("click", () => {
-      setActiveSection(1);
-      saveState();
-    });
+    backTo1Btn.addEventListener("click", () => setActiveSection(1));
+    nextTo3Btn.addEventListener("click", () => setActiveSection(3));
+    backTo2Btn.addEventListener("click", () => setActiveSection(2));
 
-    nextTo3Btn.addEventListener("click", () => {
-      setActiveSection(3);
-      saveState();
-    });
-
-    backTo2Btn.addEventListener("click", () => {
-      setActiveSection(2);
-      saveState();
-    });
-
-    // Add client
+    // Add client => open modal
     addClientBtn.addEventListener("click", () => {
-      createBookingRow();
-      saveState();
+      openClientModal("add");
     });
 
-    // New Session
+    // Modal buttons
+    closeClientModalBtn.addEventListener("click", closeClientModal);
+    cancelClientBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeClientModal();
+    });
+
+    clientForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = clientNameInput.value.trim();
+      const phone = clientPhoneInput.value.trim();
+      const bookingDate = clientBookingDateInput.value;
+      const status = clientStatusSelect.value || "New";
+      const marked = clientMarkedCheckbox.checked ? "Yes" : "No";
+
+      if (!name || !phone || !bookingDate) {
+        alert("Please fill Name, Phone and Booking Date.");
+        return;
+      }
+
+      const bookingData = { name, phone, bookingDate, status, marked };
+
+      if (editingRow) {
+        updateRowFromData(editingRow, bookingData);
+      } else {
+        createBookingRowFromData(bookingData);
+      }
+
+      normalizeBookingRowIndices();
+      saveSessionToLocalStorage();
+      closeClientModal();
+    });
+
     newSessionBtn.addEventListener("click", () => {
       if (confirm("Start a new session? This will clear all current data.")) {
-        resetAll();
+        clearAllFields();
       }
     });
 
-    // Send data -> generate PDF only
-    sendDataBtn.addEventListener("click", () => {
+    sendDataBtn.addEventListener("click", async () => {
       if (!checkOutTime) {
         alert("Please click Check Out before sending data.");
         return;
@@ -1059,8 +1439,10 @@
       const shiftValue = shiftSelect.value;
 
       const bookings = collectBookingsData();
+      const totals = computeTotals(bookings);
 
       const { start, end } = getShiftTimes(dateStr, shiftValue);
+
       let checkInDiff = null;
       let checkOutDiff = null;
 
@@ -1071,97 +1453,52 @@
         checkOutDiff = (checkOutTime - end) / (1000 * 60);
       }
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
-      let y = 14;
-      doc.setFontSize(16);
-      doc.setFont("helvetica", "bold");
-      doc.text("Dr Amr Nofal Clinic - Moderators Daily Report", 14, y);
-      y += 8;
-
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "normal");
-      doc.text(`Moderator: ${moderator || "-"}`, 14, y);
-      y += 6;
-      doc.text(`Date: ${dateStr || "-"}`, 14, y);
-      y += 6;
-
       let shiftLabel = "";
       if (shiftValue === "10-18") shiftLabel = "10 am : 6 pm";
       else if (shiftValue === "18-2") shiftLabel = "6 pm : 2 am";
       else if (shiftValue === "cover") shiftLabel = "Cover";
 
-      doc.text(`Shift: ${shiftLabel || "-"}`, 14, y);
-      y += 6;
-
+      let cover = null;
       if (shiftValue === "cover") {
-        doc.text(`Covering for: ${coverForInput.value || "-"}`, 14, y);
-        y += 6;
+        const cv = coverShiftInput.value;
         let csLabel = "";
-        if (coverShiftInput.value === "10-18") csLabel = "10 am : 6 pm";
-        else if (coverShiftInput.value === "18-2") csLabel = "6 pm : 2 am";
-        doc.text(`Covered shift: ${csLabel || "-"}`, 14, y);
-        y += 6;
+        if (cv === "10-18") csLabel = "10 am : 6 pm";
+        else if (cv === "18-2") csLabel = "6 pm : 2 am";
+        cover = {
+          coverFor: coverForInput.value || "",
+          coverShift: cv || "",
+          coverShiftLabel: csLabel || cv || ""
+        };
       }
 
-      doc.text(`Check In: ${checkInTime ? formatDateTime(checkInTime) : "-"}`, 14, y);
-      y += 6;
-      if (checkInDiff != null) {
-        const inText =
-          checkInDiff > 2
-            ? `Late by ${Math.round(checkInDiff)} min`
-            : checkInDiff < -2
-            ? `Early by ${Math.abs(Math.round(checkInDiff))} min`
-            : "On time";
-        doc.text(`Check In status: ${inText}`, 14, y);
-        y += 6;
-      }
+      const payload = {
+        clinic: "Dr Amr Nofal Clinic",
+        date: dateStr,
+        moderator,
+        shiftValue,
+        shiftLabel,
+        cover,
+        checkIn: {
+          time: checkInTime ? checkInTime.toISOString() : null,
+          formatted: checkInTime ? formatDateTime(checkInTime) : "",
+          diffMinutes: checkInDiff
+        },
+        checkOut: {
+          time: checkOutTime ? checkOutTime.toISOString() : null,
+          formatted: checkOutTime ? formatDateTime(checkOutTime) : "",
+          diffMinutes: checkOutDiff
+        },
+        totals,
+        bookings,
+        createdAt: serverTimestamp()
+      };
 
-      doc.text(`Check Out: ${checkOutTime ? formatDateTime(checkOutTime) : "-"}`, 14, y);
-      y += 6;
-      if (checkOutDiff != null) {
-        const outText =
-          checkOutDiff > 2
-            ? `Late by ${Math.round(checkOutDiff)} min`
-            : checkOutDiff < -2
-            ? `Early by ${Math.abs(Math.round(checkOutDiff))} min`
-            : "On time";
-        doc.text(`Check Out status: ${outText}`, 14, y);
-        y += 8;
-      } else {
-        y += 4;
-      }
-
-      // Totals summary before table
-      doc.setFont("helvetica", "bold");
-      doc.text("Clients Summary", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.text(`Total clients: ${bookings.length}`, 14, y);
-      y += 8;
-
-      // Bookings table
-      const tableBody = bookings.map((b) => [
-        (b.index || "").toString(),
-        b.name || "",
-        b.phone || "",
-        b.sessionDate || "",
-        b.checked ? "Yes" : "No",
-      ]);
-
-      doc.autoTable({
-        startY: y,
-        head: [["#", "Name", "Phone", "Session Date", "Checked"]],
-        body: tableBody,
-        styles: { fontSize: 8 },
-        headStyles: { fillColor: [31, 111, 235] },
-      });
-
-      const safeModerator = moderator ? moderator.replace(/\s+/g, "-") : "Moderator";
-      const fileName = `Dr-Amr-Nofal-Clinic-${safeModerator}-${dateStr || "report"}.pdf`;
-      doc.save(fileName);
+      await saveReportToFirestore(payload);
+      generatePDF(payload);
+      saveSessionToLocalStorage();
     });
+
+    loadSessionFromLocalStorage();
   });
 </script>
 </body>
