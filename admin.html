@@ -630,19 +630,27 @@
             <p>Review and export moderators performance & booking data for Dr Amr Nofal Clinic.</p>
           </div>
 
-          <div class="status-pill" id="statusPill">
-            <span class="status-dot"></span>
-            <span>Loading...</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="status-pill" id="statusPill">
+              <span class="status-dot"></span>
+              <span>Loading...</span>
+            </div>
+            <button type="button" id="logoutBtn" class="btn btn-secondary btn-small">
+              Logout
+            </button>
           </div>
         </div>
 
         <!-- Tabs -->
         <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="performance">
+          <button type="button" class="tab-btn active" data-tab="performance" data-permission="viewPerformance">
             <span>📈</span> Performance
           </button>
-          <button type="button" class="tab-btn" data-tab="bookings">
+          <button type="button" class="tab-btn" data-tab="bookings" data-permission="viewBookings">
             <span>📅</span> Bookings
+          </button>
+          <button type="button" class="tab-btn" data-tab="users" data-permission="manageUsers">
+            <span>👤</span> Users
           </button>
         </div>
 
@@ -689,7 +697,7 @@
           </div>
 
           <div style="margin-top:4px; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="button" id="downloadPerformanceBtn" class="btn btn-secondary btn-block-mobile">
+            <button type="button" id="downloadPerformanceBtn" class="btn btn-secondary btn-block-mobile" data-permission="downloadPerformancePdf">
               📥 Download performance PDF (current filter)
             </button>
           </div>
@@ -790,7 +798,7 @@
           <div class="table-footer">
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
               <div class="badge">
-                Rows: <strong id="bookingsRowsCount">0</strong>
+                Patients: <strong id="bookingsRowsCount">0</strong>
               </div>
               <div class="badge">
                 <span class="badge-dot blue"></span>
@@ -810,12 +818,88 @@
               </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" id="saveBookingsBtn" class="btn btn-primary">
+              <button type="button" id="saveBookingsBtn" class="btn btn-primary" data-permission="saveBookings">
                 💾 Save attended & surgery
               </button>
-              <button type="button" id="downloadBookingsExcelBtn" class="btn btn-secondary">
+              <button type="button" id="downloadBookingsExcelBtn" class="btn btn-secondary" data-permission="downloadBookingsExcel">
                 📥 Download Excel sheet
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS TAB -->
+        <div id="usersTab" class="tab-content">
+          <div class="filters">
+            <h3 style="margin:0 0 8px; font-size:14px;">User management</h3>
+            <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">
+              Add, delete and control permissions for each user. Admin has all permissions by default.
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <!-- Add user -->
+              <div style="border-radius:12px; border:1px solid rgba(55,65,81,0.8); padding:10px 10px;">
+                <h4 style="margin:0 0 8px; font-size:13px;">Add new user</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <div class="filter-group" style="min-width:140px;">
+                    <label for="newUsername">Username</label>
+                    <input type="text" id="newUsername" />
+                  </div>
+                  <div class="filter-group" style="min-width:140px;">
+                    <label for="newPassword">Password</label>
+                    <input type="password" id="newPassword" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:4px;">Permissions</label>
+                  <div id="newUserPermissions" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                </div>
+                <button type="button" id="addUserBtn" class="btn btn-primary" style="margin-top:8px;">
+                  ➕ Add user
+                </button>
+                <div id="usersMessage" style="margin-top:6px; font-size:11px; color:#bbf7d0; display:none;"></div>
+              </div>
+
+              <!-- Existing users -->
+              <div style="border-radius:12px; border:1px solid rgba(55,65,81,0.8); padding:10px 10px;">
+                <h4 style="margin:0 0 8px; font-size:13px;">Existing users</h4>
+                <div class="table-wrapper" style="max-height:260px; overflow:auto;">
+                  <table>
+                    <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Super admin</th>
+                      <th>Permissions</th>
+                      <th>Delete</th>
+                    </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Change password -->
+              <div style="border-radius:12px; border:1px solid rgba(55,65,81,0.8); padding:10px 10px;">
+                <h4 style="margin:0 0 8px; font-size:13px;">Change my password</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <div class="filter-group" style="min-width:140px;">
+                    <label for="currentPassword">Current password</label>
+                    <input type="password" id="currentPassword" />
+                  </div>
+                  <div class="filter-group" style="min-width:140px;">
+                    <label for="newPassword1">New password</label>
+                    <input type="password" id="newPassword1" />
+                  </div>
+                  <div class="filter-group" style="min-width:140px;">
+                    <label for="newPassword2">Repeat new password</label>
+                    <input type="password" id="newPassword2" />
+                  </div>
+                </div>
+                <button type="button" id="changePasswordBtn" class="btn btn-secondary" style="margin-top:8px;">
+                  🔑 Update password
+                </button>
+                <div id="changePasswordMsg" style="margin-top:6px; font-size:11px; color:#bbf7d0; display:none;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -839,6 +923,10 @@
     query,
     doc,
     writeBatch,
+    getDoc,
+    setDoc,
+    updateDoc,
+    deleteDoc
   } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -856,12 +944,30 @@
 
   const MODERATORS_LIST = ["Manar", "Nermeen"];
 
+  const ALL_PERMISSIONS = [
+    { key: "viewPerformance", label: "View performance tab" },
+    { key: "viewBookings", label: "View bookings tab" },
+    { key: "downloadPerformancePdf", label: "Download performance PDF" },
+    { key: "downloadSingleReportPdf", label: "Download single report PDF" },
+    { key: "saveBookings", label: "Save attended & surgery" },
+    { key: "downloadBookingsExcel", label: "Download bookings Excel" },
+    { key: "manageUsers", label: "Manage users" }
+  ];
+
+  const USERS_COLLECTION = "dashboardUsers";
+  const CURRENT_USER_STORAGE_KEY = "drNofalDashboardCurrentUser";
+
+  let usersState = {};
+  let currentUser = null;
+  let currentUserKey = null;
+
   const connectionStatus = document.getElementById("connectionStatus");
   const connectionText = document.getElementById("connectionText");
   const statusPill = document.getElementById("statusPill");
 
   const performanceTab = document.getElementById("performanceTab");
   const bookingsTab   = document.getElementById("bookingsTab");
+  const usersTab      = document.getElementById("usersTab");
   const tabButtons    = document.querySelectorAll(".tab-btn");
 
   const filterModerator   = document.getElementById("filterModerator");
@@ -899,15 +1005,20 @@
   const loginUsername= document.getElementById("loginUsername");
   const loginPassword= document.getElementById("loginPassword");
   const loginError   = document.getElementById("loginError");
+  const logoutBtn    = document.getElementById("logoutBtn");
 
-  const VALID_USERS = {
-    "islam": "gasd53ds4fs5dg34",
-    "andrew": "5345asd54fffdg23",
-    "baraa": "21354adfs54g1sf5",
-    "hakim": "123",
-    "admin": "fg2hd5435ads4as5",
-    "engy": "asdfighy321df3as"
-  };
+  // Users tab elements
+  const newUsernameInput  = document.getElementById("newUsername");
+  const newPasswordInput  = document.getElementById("newPassword");
+  const newUserPermissionsContainer = document.getElementById("newUserPermissions");
+  const addUserBtn        = document.getElementById("addUserBtn");
+  const usersTableBody    = document.getElementById("usersTableBody");
+  const usersMessage      = document.getElementById("usersMessage");
+  const currentPasswordInput = document.getElementById("currentPassword");
+  const newPassword1Input = document.getElementById("newPassword1");
+  const newPassword2Input = document.getElementById("newPassword2");
+  const changePasswordBtn = document.getElementById("changePasswordBtn");
+  const changePasswordMsg = document.getElementById("changePasswordMsg");
 
   let allReports = [];
   let filteredReports = [];
@@ -916,6 +1027,353 @@
 
   const FOOTER_TEXT =
     "© Mods Online Web App - Developed By AB Graphics and More - By Mohamed Hakim - Baraa Atef - Zaki Radwan";
+
+  // ---- Users & permissions (Firestore) ----
+  async function loadUsersFromDb() {
+    usersState = {};
+    const colRef = collection(db, USERS_COLLECTION);
+    const snap = await getDocs(colRef);
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() || {};
+      usersState[docSnap.id] = {
+        usernameDisplay: data.usernameDisplay || docSnap.id,
+        password: data.password || "",
+        isSuperAdmin: !!data.isSuperAdmin,
+        permissions: data.permissions || {}
+      };
+    });
+  }
+
+  async function ensureAdminUserExistsInDb() {
+    const adminRef = doc(db, USERS_COLLECTION, "admin");
+    const adminSnap = await getDoc(adminRef);
+    if (!adminSnap.exists()) {
+      const defaultPerms = {};
+      ALL_PERMISSIONS.forEach((p) => {
+        defaultPerms[p.key] = true;
+      });
+      await setDoc(adminRef, {
+        usernameDisplay: "Admin",
+        password: "0000",
+        isSuperAdmin: true,
+        permissions: defaultPerms
+      });
+    }
+  }
+
+  function isUserAllowed(permissionKey) {
+    if (!currentUser) return false;
+    if (currentUser.isSuperAdmin) return true;
+    const perms = currentUser.permissions || {};
+    return !!perms[permissionKey];
+  }
+
+  function applyUserPermissions() {
+    if (!currentUser) return;
+    const perms = currentUser.permissions || {};
+    const isSuper = !!currentUser.isSuperAdmin;
+
+    const elements = document.querySelectorAll("[data-permission]");
+    elements.forEach((el) => {
+      const key = el.getAttribute("data-permission");
+      const allowed = isSuper || perms[key];
+      el.style.display = allowed ? "" : "none";
+    });
+  }
+
+  function buildPermissionsCheckboxes(container, selectedPerms) {
+    if (!container) return;
+    container.innerHTML = "";
+    const perms = selectedPerms || {};
+    ALL_PERMISSIONS.forEach((p) => {
+      const label = document.createElement("label");
+      label.style.fontSize = "10px";
+      label.style.display = "inline-flex";
+      label.style.alignItems = "center";
+      label.style.gap = "3px";
+      label.style.padding = "3px 6px";
+      label.style.borderRadius = "999px";
+      label.style.border = "1px solid rgba(55,65,81,0.7)";
+      label.style.background = "rgba(15,23,42,0.9)";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = p.key;
+      cb.checked = !!perms[p.key];
+
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(p.label));
+      container.appendChild(label);
+    });
+  }
+
+  function collectPermissionsFromContainer(container) {
+    const perms = {};
+    if (!container) return perms;
+    const checkboxes = container.querySelectorAll("input[type='checkbox']");
+    checkboxes.forEach((cb) => {
+      perms[cb.value] = cb.checked;
+    });
+    return perms;
+  }
+
+  function getDefaultPermissionsForNewUser() {
+    const perms = {};
+    ALL_PERMISSIONS.forEach((p) => {
+      if (p.key === "viewPerformance" || p.key === "viewBookings") {
+        perms[p.key] = true;
+      } else {
+        perms[p.key] = false;
+      }
+    });
+    return perms;
+  }
+
+  function refreshUsersTable() {
+    if (!usersTableBody) return;
+    usersTableBody.innerHTML = "";
+    const entries = Object.entries(usersState);
+
+    entries.forEach(([key, user]) => {
+      const tr = document.createElement("tr");
+
+      const nameTd = document.createElement("td");
+      nameTd.textContent = user.usernameDisplay || key;
+      tr.appendChild(nameTd);
+
+      const superTd = document.createElement("td");
+      superTd.textContent = user.isSuperAdmin ? "Yes" : "";
+      tr.appendChild(superTd);
+
+      const permsTd = document.createElement("td");
+      const wrapper = document.createElement("div");
+      wrapper.style.display = "flex";
+      wrapper.style.flexWrap = "wrap";
+      wrapper.style.gap = "4px";
+
+      ALL_PERMISSIONS.forEach((p) => {
+        const label = document.createElement("label");
+        label.style.fontSize = "9px";
+        label.style.display = "inline-flex";
+        label.style.alignItems = "center";
+        label.style.gap = "2px";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!(user.permissions && user.permissions[p.key]);
+        cb.disabled = key === "admin" && user.isSuperAdmin;
+
+        cb.addEventListener("change", async () => {
+          if (!usersState[key].permissions) usersState[key].permissions = {};
+          usersState[key].permissions[p.key] = cb.checked;
+          try {
+            const userRef = doc(db, USERS_COLLECTION, key);
+            await updateDoc(userRef, { permissions: usersState[key].permissions });
+            if (currentUserKey === key && currentUser) {
+              currentUser.permissions = { ...usersState[key].permissions };
+              applyUserPermissions();
+            }
+          } catch (e) {
+            console.error("Failed to update permissions", e);
+          }
+        });
+
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(p.label));
+        wrapper.appendChild(label);
+      });
+
+      permsTd.appendChild(wrapper);
+      tr.appendChild(permsTd);
+
+      const deleteTd = document.createElement("td");
+      if (key === "admin") {
+        deleteTd.textContent = "-";
+      } else {
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-icon";
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm(`Delete user "${user.usernameDisplay || key}"?`)) return;
+          try {
+            const userRef = doc(db, USERS_COLLECTION, key);
+            await deleteDoc(userRef);
+            delete usersState[key];
+            if (currentUserKey === key) {
+              localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+              currentUser = null;
+              currentUserKey = null;
+              dashboardShell.style.display = "none";
+              loginShell.style.display = "block";
+            }
+            refreshUsersTable();
+          } catch (e) {
+            console.error("Failed to delete user", e);
+          }
+        });
+        deleteTd.appendChild(delBtn);
+      }
+      tr.appendChild(deleteTd);
+
+      usersTableBody.appendChild(tr);
+    });
+  }
+
+  function showUsersMessage(msg, isError = false) {
+    if (!usersMessage) return;
+    usersMessage.textContent = msg;
+    usersMessage.style.display = "block";
+    usersMessage.style.color = isError ? "#fecaca" : "#bbf7d0";
+    setTimeout(() => {
+      usersMessage.style.display = "none";
+    }, 2500);
+  }
+
+  async function handleAddUser() {
+    if (!isUserAllowed("manageUsers")) {
+      showUsersMessage("You are not allowed to add users.", true);
+      return;
+    }
+    const usernameRaw = (newUsernameInput.value || "").trim();
+    const passwordRaw = (newPasswordInput.value || "").trim();
+
+    if (!usernameRaw || !passwordRaw) {
+      showUsersMessage("Please enter username and password.", true);
+      return;
+    }
+
+    const key = usernameRaw.toLowerCase();
+    if (key === "admin") {
+      showUsersMessage("Admin user already exists.", true);
+      return;
+    }
+
+    if (usersState[key]) {
+      showUsersMessage("This username already exists.", true);
+      return;
+    }
+
+    const perms = collectPermissionsFromContainer(newUserPermissionsContainer);
+
+    try {
+      const userRef = doc(db, USERS_COLLECTION, key);
+      await setDoc(userRef, {
+        usernameDisplay: usernameRaw,
+        password: passwordRaw,
+        isSuperAdmin: false,
+        permissions: perms
+      });
+      usersState[key] = {
+        usernameDisplay: usernameRaw,
+        password: passwordRaw,
+        isSuperAdmin: false,
+        permissions: perms
+      };
+      newUsernameInput.value = "";
+      newPasswordInput.value = "";
+      buildPermissionsCheckboxes(newUserPermissionsContainer, getDefaultPermissionsForNewUser());
+      refreshUsersTable();
+      showUsersMessage("User added successfully.");
+    } catch (e) {
+      console.error("Failed to add user", e);
+      showUsersMessage("Error adding user.", true);
+    }
+  }
+
+  async function handleChangePassword() {
+    if (!currentUser) {
+      changePasswordMsg.textContent = "You must be logged in.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+      return;
+    }
+    const current = (currentPasswordInput.value || "").trim();
+    const n1 = (newPassword1Input.value || "").trim();
+    const n2 = (newPassword2Input.value || "").trim();
+
+    if (!current || !n1 || !n2) {
+      changePasswordMsg.textContent = "Fill all password fields.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+      return;
+    }
+    if (current !== currentUser.password) {
+      changePasswordMsg.textContent = "Current password is incorrect.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+      return;
+    }
+    if (n1 !== n2) {
+      changePasswordMsg.textContent = "New passwords do not match.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+      return;
+    }
+
+    if (!usersState[currentUserKey]) {
+      changePasswordMsg.textContent = "User not found in storage.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+      return;
+    }
+
+    try {
+      const userRef = doc(db, USERS_COLLECTION, currentUserKey);
+      await updateDoc(userRef, { password: n1 });
+      usersState[currentUserKey].password = n1;
+      currentUser.password = n1;
+
+      currentPasswordInput.value = "";
+      newPassword1Input.value = "";
+      newPassword2Input.value = "";
+      changePasswordMsg.textContent = "Password updated successfully.";
+      changePasswordMsg.style.color = "#bbf7d0";
+      changePasswordMsg.style.display = "block";
+      setTimeout(() => {
+        changePasswordMsg.style.display = "none";
+      }, 2500);
+    } catch (e) {
+      console.error("Failed to update password", e);
+      changePasswordMsg.textContent = "Error updating password.";
+      changePasswordMsg.style.color = "#fecaca";
+      changePasswordMsg.style.display = "block";
+    }
+  }
+
+  // ---- Logout ----
+  function handleLogout() {
+    try {
+      localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+    } catch (e) {
+      console.error("Failed to clear current user", e);
+    }
+    currentUser = null;
+    currentUserKey = null;
+
+    if (loginForm) {
+      loginForm.reset();
+    }
+    loginError.style.display = "none";
+
+    dashboardShell.style.display = "none";
+    loginShell.style.display = "block";
+  }
+
+  // ---- Helpers for PDF from original code ----
+  function dataURLToBlob(dataURL) {
+    const parts = dataURL.split(',');
+    if (parts.length < 2) {
+      throw new Error("Invalid data URL");
+    }
+    const base64 = parts[1];
+    const byteString = atob(base64);
+    const len = byteString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: "application/pdf" });
+  }
 
   function setConnectionStatus(ok, msg) {
     connectionStatus.classList.toggle("error", !ok);
@@ -966,7 +1424,7 @@
     }
   }
 
-  // new / follow-up detection معتمد أولاً على status من الداتا
+  // new / follow-up detection
   function bookingIsNew(b) {
     if (!b) return false;
 
@@ -992,7 +1450,7 @@
     if (typeof raw === "boolean") return raw;
     if (typeof raw === "number") return raw === 1;
 
-    return false; // default follow-up
+    return false;
   }
 
   function bookingIsAttended(b) {
@@ -1135,6 +1593,7 @@
       viewBtn.className = "btn-icon";
       viewBtn.title = "Download single report PDF";
       viewBtn.textContent = "⬇";
+      viewBtn.setAttribute("data-permission", "downloadSingleReportPdf");
       viewBtn.addEventListener("click", () => downloadSingleReportPDF(report));
       actionsTd.appendChild(viewBtn);
 
@@ -1144,6 +1603,8 @@
 
     reportsCountSpan.textContent = String(filteredReports.length);
     totalClientsFilteredSpan.textContent = String(totalClients);
+
+    applyUserPermissions();
   }
 
   function addFooterToAllPages(doc) {
@@ -1157,10 +1618,30 @@
     }
   }
 
-  // SINGLE REPORT PDF
   function downloadSingleReportPDF(report) {
+    if (report.pdfBase64) {
+      try {
+        const blob = dataURLToBlob(report.pdfBase64);
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download =
+          report.pdfFileName ||
+          `Dr-Amr-Nofal-Shift-${report.moderator || "Moderator"}-${report.date || "report"}.pdf`;
+
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      } catch (e) {
+        console.error("Error using stored PDF, falling back to regenerate:", e);
+      }
+    }
+
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+    const docPdf = new jsPDF();
 
     const bookings = Array.isArray(report.bookings) ? report.bookings : [];
     const totalClients = bookings.length;
@@ -1176,38 +1657,38 @@
     const checkOutStatus= getField(report, ["checkOutStatus","checkOut_state","checkOutStatusText"]);
 
     let y = 16;
-    doc.setFontSize(20);
-    doc.setFont("helvetica", "bold");
-    doc.text("Dr Amr Nofal Clinic", 14, y);
+    docPdf.setFontSize(20);
+    docPdf.setFont("helvetica", "bold");
+    docPdf.text("Dr Amr Nofal Clinic", 14, y);
     y += 10;
 
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "normal");
-    doc.text(`Moderator: ${report.moderator || "-"}`, 14, y); y += 6;
-    doc.text(`Date: ${report.date || "-"}`, 14, y); y += 6;
-    doc.text(`Shift: ${shiftText || "-"}`, 14, y); y += 6;
+    docPdf.setFontSize(12);
+    docPdf.setFont("helvetica", "normal");
+    docPdf.text(`Moderator: ${report.moderator || "-"}`, 14, y); y += 6;
+    docPdf.text(`Date: ${report.date || "-"}`, 14, y); y += 6;
+    docPdf.text(`Shift: ${shiftText || "-"}`, 14, y); y += 6;
 
     if (checkIn) {
-      doc.text(`Check In: ${checkIn}`, 14, y); y += 6;
+      docPdf.text(`Check In: ${checkIn}`, 14, y); y += 6;
     }
     if (checkInStatus) {
-      doc.text(`Check In status: ${checkInStatus}`, 14, y); y += 6;
+      docPdf.text(`Check In status: ${checkInStatus}`, 14, y); y += 6;
     }
     if (checkOut) {
-      doc.text(`Check Out: ${checkOut}`, 14, y); y += 6;
+      docPdf.text(`Check Out: ${checkOut}`, 14, y); y += 6;
     }
     if (checkOutStatus) {
-      doc.text(`Check Out status: ${checkOutStatus}`, 14, y); y += 6;
+      docPdf.text(`Check Out status: ${checkOutStatus}`, 14, y); y += 6;
     }
 
     y += 4;
-    doc.setFont("helvetica", "bold");
-    doc.text("Clients Summary", 14, y);
+    docPdf.setFont("helvetica", "bold");
+    docPdf.text("Clients Summary", 14, y);
     y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.text(`Total clients: ${totalClients}`, 14, y); y += 6;
-    doc.text(`Total new: ${totalNew}`, 14, y); y += 6;
-    doc.text(`Total follow up: ${totalFollow}`, 14, y); y += 8;
+    docPdf.setFont("helvetica", "normal");
+    docPdf.text(`Total clients: ${totalClients}`, 14, y); y += 6;
+    docPdf.text(`Total new: ${totalNew}`, 14, y); y += 6;
+    docPdf.text(`Total follow up: ${totalFollow}`, 14, y); y += 8;
 
     const bookingsBody = bookings.map((b, idx) => {
       const isNew   = bookingIsNew(b);
@@ -1224,7 +1705,7 @@
     });
 
     if (bookingsBody.length) {
-      doc.autoTable({
+      docPdf.autoTable({
         startY: y,
         head: [["#", "Name", "Phone", "Booking Date", "Status", "Marked"]],
         body: bookingsBody,
@@ -1233,11 +1714,11 @@
       });
     }
 
-    addFooterToAllPages(doc);
+    addFooterToAllPages(docPdf);
 
     const fileName =
       `Dr-Amr-Nofal-Shift-${report.moderator || "Moderator"}-${report.date || "report"}.pdf`;
-    doc.save(fileName);
+    docPdf.save(fileName);
   }
 
   function downloadPerformancePDF() {
@@ -1247,22 +1728,22 @@
     }
 
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+    const docPdf = new jsPDF();
 
     let y = 14;
-    doc.setFontSize(16);
-    doc.setFont("helvetica", "bold");
-    doc.text("Dr Amr Nofal Performance – Summary", 14, y);
+    docPdf.setFontSize(16);
+    docPdf.setFont("helvetica", "bold");
+    docPdf.text("Dr Amr Nofal Performance – Summary", 14, y);
     y += 8;
 
-    doc.setFontSize(10);
+    docPdf.setFontSize(10);
     const mod       = filterModerator.value;
     const from      = fromDateInput.value || "Any";
     const to        = toDateInput.value || "Any";
     const newFilter = filterNew.value || "All";
     const newLabel  = newFilter === "FollowUp" ? "Follow up" : newFilter;
 
-    doc.text(
+    docPdf.text(
       `Filter – Moderator: ${mod}, Status: ${newLabel}, Date mode: Report Date, From: ${from}, To: ${to}`,
       14,
       y
@@ -1282,13 +1763,13 @@
 
     const totalFollow = Math.max(totalClients - totalNew, 0);
 
-    doc.setFont("helvetica", "bold");
-    doc.text("Summary (current filter)", 14, y); y += 6;
-    doc.setFont("helvetica", "normal");
-    doc.text(`Reports: ${filteredReports.length}`, 14, y); y += 5;
-    doc.text(`Total clients: ${totalClients}`, 14, y); y += 5;
-    doc.text(`Total new clients: ${totalNew}`, 14, y); y += 5;
-    doc.text(`Total follow ups: ${totalFollow}`, 14, y); y += 8;
+    docPdf.setFont("helvetica", "bold");
+    docPdf.text("Summary (current filter)", 14, y); y += 6;
+    docPdf.setFont("helvetica", "normal");
+    docPdf.text(`Reports: ${filteredReports.length}`, 14, y); y += 5;
+    docPdf.text(`Total clients: ${totalClients}`, 14, y); y += 5;
+    docPdf.text(`Total new clients: ${totalNew}`, 14, y); y += 5;
+    docPdf.text(`Total follow ups: ${totalFollow}`, 14, y); y += 8;
 
     const tableBody = filteredReports.map((r) => {
       const vt   = r.visibleTotals || { total: 0 };
@@ -1305,7 +1786,7 @@
       ];
     });
 
-    doc.autoTable({
+    docPdf.autoTable({
       startY: y,
       head: [["Date", "Moderator", "Shift", "Total clients", "Total new", "Total follow ups"]],
       body: tableBody,
@@ -1313,9 +1794,9 @@
       headStyles: { fillColor: [56, 189, 248] }
     });
 
-    addFooterToAllPages(doc);
+    addFooterToAllPages(docPdf);
     const fileName = `Dr-Amr-Nofal-Performance-${mod}-${from}-${to}.pdf`;
-    doc.save(fileName);
+    docPdf.save(fileName);
   }
 
   // BOOKINGS TAB
@@ -1567,8 +2048,8 @@
       reportsCountSpan.textContent = "0";
       totalClientsFilteredSpan.textContent = "0";
 
-      const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
-      const snap = await getDocs(q);
+      const qReports = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(qReports);
 
       allReports = snap.docs.map((d) => ({
         id: d.id,
@@ -1588,6 +2069,12 @@
   }
 
   function initTabs() {
+    const tabsMap = {
+      performance: performanceTab,
+      bookings: bookingsTab,
+      users: usersTab
+    };
+
     tabButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
@@ -1595,13 +2082,17 @@
         tabButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
 
-        if (tab === "performance") {
-          performanceTab.classList.add("active");
-          bookingsTab.classList.remove("active");
-        } else {
-          bookingsTab.classList.add("active");
-          performanceTab.classList.remove("active");
+        Object.keys(tabsMap).forEach((k) => {
+          const el = tabsMap[k];
+          if (!el) return;
+          if (k === tab) el.classList.add("active");
+          else el.classList.remove("active");
+        });
+
+        if (tab === "bookings") {
           rebuildBookingsRows();
+        } else if (tab === "users") {
+          refreshUsersTable();
         }
       });
     });
@@ -1638,22 +2129,72 @@
     saveBookingsBtn.addEventListener("click", saveBookingsAttended);
     downloadBookingsExcelBtn.addEventListener("click", downloadBookingsExcel);
 
+    if (newUserPermissionsContainer) {
+      buildPermissionsCheckboxes(newUserPermissionsContainer, getDefaultPermissionsForNewUser());
+    }
+    if (addUserBtn) {
+      addUserBtn.addEventListener("click", () => { handleAddUser(); });
+    }
+    if (changePasswordBtn) {
+      changePasswordBtn.addEventListener("click", () => { handleChangePassword(); });
+    }
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", handleLogout);
+    }
+
     loadReports();
   }
 
-  function handleLoginSubmit(e) {
+  async function autoLoginIfPossible() {
+    try {
+      const savedKey = localStorage.getItem(CURRENT_USER_STORAGE_KEY);
+      if (savedKey && usersState[savedKey]) {
+        currentUserKey = savedKey;
+        const u = usersState[savedKey];
+        currentUser = {
+          key: savedKey,
+          usernameDisplay: u.usernameDisplay || savedKey,
+          password: u.password,
+          isSuperAdmin: !!u.isSuperAdmin,
+          permissions: u.permissions || {}
+        };
+        loginShell.style.display = "none";
+        dashboardShell.style.display = "block";
+        initDashboardOnce();
+        applyUserPermissions();
+      }
+    } catch (e) {
+      console.error("Auto login failed", e);
+    }
+  }
+
+  async function handleLoginSubmit(e) {
     e.preventDefault();
     const usernameInput = (loginUsername.value || "").trim();
-    const username = usernameInput.toLowerCase();
+    const usernameKey = usernameInput.toLowerCase();
     const password = (loginPassword.value || "").trim();
 
-    const expectedPassword = VALID_USERS[username];
-
-    if (expectedPassword && expectedPassword === password) {
+    const user = usersState[usernameKey];
+    if (user && user.password === password) {
       loginError.style.display = "none";
+      currentUserKey = usernameKey;
+      currentUser = {
+        key: usernameKey,
+        usernameDisplay: user.usernameDisplay || usernameInput,
+        password: user.password,
+        isSuperAdmin: !!user.isSuperAdmin,
+        permissions: user.permissions || {}
+      };
+      try {
+        localStorage.setItem(CURRENT_USER_STORAGE_KEY, usernameKey);
+      } catch (e) {
+        console.error("Failed to store current user", e);
+      }
+
       loginShell.style.display = "none";
       dashboardShell.style.display = "block";
       initDashboardOnce();
+      applyUserPermissions();
     } else {
       loginError.style.display = "block";
     }
@@ -1662,6 +2203,22 @@
   if (loginForm) {
     loginForm.addEventListener("submit", handleLoginSubmit);
   }
+
+  async function initUsersAndAuth() {
+    try {
+      await ensureAdminUserExistsInDb();
+      await loadUsersFromDb();
+      await autoLoginIfPossible();
+    } catch (e) {
+      console.error("Error initializing users/auth", e);
+    } finally {
+      // even if login not auto, page is ready
+    }
+  }
+
+  (async () => {
+    await initUsersAndAuth();
+  })();
 </script>
 </body>
 </html>
